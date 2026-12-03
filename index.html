@@ -153,6 +153,10 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-wei
 .pfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px 14px;border-top:1px dashed var(--line)}
 .pfoot .sum{font:800 18px Manrope;flex:1}
 .pfoot .sum small{display:block;font:500 11.5px Inter;color:var(--muted)}
+.buybar{position:sticky;bottom:0;display:flex;gap:8px;padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-top:6px;background:linear-gradient(transparent,var(--bg) 22%);z-index:2}
+.buybar .big{margin:0}
+.buybar .big:first-child{flex:1.6}.buybar .big:last-child{flex:1}
+.prog .share{display:block;width:calc(100% - 28px);margin:0 14px 14px;padding:11px;border-radius:14px;background:transparent;border:1.5px dashed var(--line);color:var(--forest);font:700 13.5px Manrope}
 .pfoot button{flex:none;background:var(--forest);color:#fff;font:700 14px Manrope;border-radius:14px;padding:12px 12px;white-space:nowrap}
 .pwarn{margin:0 14px 12px;font-size:12px;color:var(--muted);background:var(--honey-soft);border-radius:12px;padding:8px 10px;line-height:1.4}
 .months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -200,11 +204,13 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-wei
     <div class="hint">Підберемо продукт, покажемо ціну — і замовлення в один дотик</div>
   </div>
   <div class="wrap" id="homeBody">
-    <div class="sec-t"><h2>Що замовляють найчастіше</h2></div>
+    <div class="sec-t"><h2>Оберіть, що потрібно</h2></div>
     <div class="topics" id="topics"></div>
     <div class="sec-t"><h2>Програма місяця</h2></div>
     <div id="prog"></div>
     <div class="promo" id="promo" onclick="openPromo()"><div class="pct">−40%</div><div><h3>Купуйте зі знижкою до 40%</h3><p>Зареєструйтеся через Юлію — знижка 10% одразу, далі більше</p></div></div>
+    <div id="newWrap" hidden><div class="sec-t"><h2>🆕 Новинки</h2></div>
+    <div class="rail" id="newRail"></div></div>
     <div class="sec-t"><h2>Часто замовляють</h2><button onclick="show('cat')">Весь каталог</button></div>
     <div class="rail" id="popular"></div>
   </div>
@@ -382,6 +388,7 @@ const tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData ? Tele
 if (tg){ tg.ready(); tg.expand(); try{ tg.setHeaderColor('#1F4D2B'); tg.setBackgroundColor(tg.colorScheme==='dark'?'#0F1511':'#F4F2EC'); }catch(e){} }
 if ((tg && tg.colorScheme==='dark') || (!tg && matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme!=='light') || document.documentElement.dataset.theme==='dark') document.documentElement.classList.add('dark');
 const initData = tg ? tg.initData : '';
+let BOT = '';
 let demo = false, products = [], byId = {}, chatHistory = [], curCat = 'Усі';
 const ls = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} } };
 let cart = {}; try{ cart = JSON.parse(ls.get('cart') || '{}') || {}; }catch(e){ cart = {}; }
@@ -453,7 +460,8 @@ function progHtml(m, level, inSheet){
     <div class="sched"><div class="slot"><div class="t">Ранок</div><ul>${li(lv.am)}</ul></div><div class="slot"><div class="t">Вечір</div><ul>${li(lv.pm)}</ul></div>
     <p style="font-size:12px;color:var(--muted);margin:-2px 0 8px">${P.note ? esc(P.note) : 'За 15 хв до їжі: таблетку розжувати, запити пів склянки теплої води з краплями. Вітасофт — після їжі.'}</p></div>
     <div class="pwarn">⚠️ ${esc(P.warn)} Не є лікарським засобом. При вагітності, годуванні, для дітей та при прийомі ліків — порадьтеся з лікарем.</div>
-    <div class="pfoot"><div class="sum">${total ? money(total) : '—'}<small>набір на старт · ${items.length} шт.${missing ? ' · ' + missing + ' уточнить Юлія' : ''}</small></div><button onclick="addProgram(${m},'${lvName}')">Замовити програму</button></div></div>`;
+    <div class="pfoot"><div class="sum">${total ? money(total) : '—'}<small>набір на старт · ${items.length} шт.${missing ? ' · ' + missing + ' уточнить Юлія' : ''}</small></div><button onclick="addProgram(${m},'${lvName}')">Замовити програму</button></div>
+    <button class="share" onclick="shareProg(${m},'${lvName}')">↗ Поділитися програмою з близькими</button></div>`;
 }
 function renderProg(){ $('prog').innerHTML = progHtml(progMonth, progLevel, false); }
 window.setLevel = (m, lvl, inSheet) => { haptic(); progLevel = lvl; if (inSheet){ renderSheetProg(m, lvl); } else { progMonth = m; renderProg(); } };
@@ -463,6 +471,12 @@ window.openMonthProg = m => { sheetProg = {m, lvl: progLevel}; openSheet(() => p
 window.openMonths = () => openSheet(() => `<h2>У-Сін: Рік здоров'я</h2><p class="note" style="margin-top:4px">Щомісяця — підтримка однієї системи організму за східною системою п'яти стихій. Оберіть місяць:</p>
   <div class="months">${Object.keys(PROGRAMS).map(k => `<button class="${+k===MONTH_NOW?'now':''}" onclick="openMonthProg(${k})"><b>${PROGRAMS[k].title}</b>${esc(PROGRAMS[k].focus)}</button>`).join('')}</div>
   <p class="note">Програми складено за матеріалами Примафлори та досвідом Юлії. Це підтримка організму, а не лікування.</p>`);
+window.shareProg = (m, lvName) => {
+  const lv = Object.keys(PROGRAMS[m].levels).indexOf(lvName);
+  const link = 'https://t.me/' + (BOT || 'yulia_zdorovya_bot') + '?start=prog_' + m + '_' + Math.max(lv, 0);
+  const text = 'Програма «' + PROGRAMS[m].focus + '» (' + lvName + ') — подивись, мені сподобалось 🌿';
+  openLink('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text));
+};
 window.addProgram = (m, lvName) => {
   const items = progItems(PROGRAMS[m].levels[lvName]).filter(i => i.p);
   items.forEach(i => { cart[i.p.id] = (cart[i.p.id]||0) + 1; });
@@ -492,10 +506,12 @@ window.sendLead = async () => {
 
 /* Каталог */
 async function loadCatalog(){
-  try { const r = await fetch(API + '?action=catalog').then(r => r.json()); products = r.products || []; if (!products.length) throw 0; }
+  try { const r = await fetch(API + '?action=catalog').then(r => r.json()); products = r.products || []; BOT = r.bot || ''; if (!products.length) throw 0; }
   catch(e){ demo = true; products = DEMO; }
   byId = {}; products.forEach(p => byId[p.id] = p);
   $('popular').innerHTML = POPULAR.map(id => byId[id]).filter(Boolean).map(cardHtml).join('');
+  const fresh = products.filter(p => p.isNew).slice(0, 12);
+  if (fresh.length){ $('newRail').innerHTML = fresh.map(cardHtml).join(''); $('newWrap').hidden = false; }
   renderCats(); renderGrid(); updateCart(); renderProg();
   if (demo) $('homeBody').insertAdjacentHTML('beforeend', '<p class="demo">Прев\'ю з прикладами товарів. У Telegram показується весь каталог з фото.</p>');
 }
@@ -531,8 +547,7 @@ function openProduct(id){
     ${p.usage?`<div class="blk"><b>Як приймати</b>${esc(p.usage)}</div>`:''}
     ${p.contra?`<div class="blk"><b>Протипоказання</b>${esc(p.contra)}</div>`:''}
     <div id="fullDesc">${fullCache[p.id] ? fullHtml(fullCache[p.id]) : (demo ? '' : '<div class="blk" style="color:var(--muted)">Завантажуємо повний опис…</div>')}</div>
-    <button class="big" onclick="addToCart('${esc(p.id)}');goBack()">Додати в кошик</button>
-    <button class="big alt" onclick="closeSheet();ask('Розкажіть детальніше про ${esc(p.name).replace(/'/g,'')}')">Запитати про цей продукт</button>
+    <div class="buybar"><button class="big" onclick="buyNow('${esc(p.id)}')">Замовити · ${money(p.price)}</button><button class="big alt" onclick="addToCart('${esc(p.id)}');goBack()">У кошик</button></div>
     ${rel.length?`<div class="sec-t"><h2>Разом часто беруть</h2></div>${rel.map(miniHtml).join('')}`:''}
     <p class="note">Не є лікарським засобом. Перед застосуванням порадьтеся з лікарем.</p>`);
 }
@@ -540,6 +555,7 @@ window.openProduct = openProduct;
 
 /* Кошик */
 function addToCart(id){ cart[id] = (cart[id]||0) + 1; haptic(); saveCart(); renderGrid(); refreshMinis(); }
+window.buyNow = id => { if (!cart[id]) cart[id] = 1; haptic(); saveCart(); renderGrid(); refreshMinis(); checkout(); };
 window.addToCart = addToCart;
 function refreshMinis(){ document.querySelectorAll('.mini [data-add]').forEach(b => { const n = cart[b.dataset.add]; b.classList.toggle('in', !!n); b.textContent = n ? '×'+n : '+'; }); }
 function setQty(id, d){ cart[id] = (cart[id]||0) + d; if (cart[id] <= 0) delete cart[id]; saveCart(); renderGrid(); if (sheetOpen()) { renderSheet(); syncBack(); } }
@@ -586,11 +602,13 @@ async function sendOrder(){
     if (demo) throw new Error('у прев\'ю замовлення не надсилаються');
     const r = await api('order', { order }); if (!r.ok) throw new Error(r.error);
     cart = {}; saveCart(); renderGrid();
-    openSheet(`<div class="empty"><div style="font-size:54px">✅</div><h2 style="margin:10px 0">Замовлення №${r.number} прийнято</h2><p>Сума: <b>${money(r.total)}</b>.</p>${/картк/.test(order.payment)?`<p>Оплатіть, будь ласка, на картку Юлії — у призначенні вкажіть «Замовлення №${r.number}». Після оплати ми одразу відправимо посилку.</p><button class="big" onclick="openLink(MONO)">Оплатити ${money(r.total)} на картку</button><button class="big alt" onclick="closeSheet()">Оплачу пізніше</button>`:`<p>Ми зв'яжемося з вами для підтвердження і відправимо посилку.</p><button class="big" onclick="closeSheet()">Чудово</button>`}</div>`, 'reset');
+    openSheet(`<div class="empty"><div style="font-size:54px">✅</div><h2 style="margin:10px 0">Замовлення №${r.number} прийнято</h2><p>Сума: <b>${money(r.total)}</b>.</p>${/картк/.test(order.payment)?`<div class="blk" style="text-align:center"><b>До сплати</b><span style="font:800 30px Manrope">${money(r.total)}</span></div><p>Переказуйте, будь ласка, <b>рівно ${money(r.total)}</b> на картку Юлії, у коментарі вкажіть <b>№${r.number}</b>. Щойно оплата надійде — відправимо посилку.</p><button class="big" onclick="payNow(${r.number},${r.total})">Оплатити ${money(r.total)}</button>`:`<p>Ми зв'яжемося з вами для підтвердження і відправимо посилку.</p><button class="big" onclick="closeSheet()">Чудово</button>`}</div>`, 'reset');
     try{ tg.HapticFeedback.notificationOccurred('success'); }catch(e){}
+    if (/картк/.test(order.payment)) setTimeout(() => payNow(r.number, r.total), 900);
   } catch(e){ btn.disabled = false; btn.textContent = 'Підтвердити замовлення'; alertMsg('Не вдалося надіслати: ' + e.message); }
 }
 window.sendOrder = sendOrder;
+window.payNow = (num, sum) => openLink(MONO + '?a=' + sum + '&t=' + encodeURIComponent('Замовлення №' + num));
 
 /* Замовлення */
 async function loadOrders(){
@@ -687,7 +705,16 @@ function alertMsg(t){ try{ if (tg) return tg.showAlert(t); }catch(e){} const d =
 window.openLink = u => { try{ if (tg && u.startsWith('https://t.me/')) return tg.openTelegramLink(u); if (tg) return tg.openLink(u); }catch(e){} window.open(u, '_blank'); };
 window.askPartner = () => ask('Хочу дізнатися, як стати партнером Примафлора і купувати зі знижкою');
 
-loadCatalog(); syncBack();
+loadCatalog().then(() => {
+  /* Посилання з бота: ?open=ord (нагадування) або ?prog=3_1 (поділились програмою) */
+  try {
+    const q = new URLSearchParams(location.search);
+    const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || '';
+    if (q.get('open') === 'ord') show('ord');
+    const pr = q.get('prog') || (sp.startsWith('prog_') ? sp.slice(5) : '');
+    if (pr){ const [m, l] = pr.split('_').map(Number); if (PROGRAMS[m]){ progLevel = Object.keys(PROGRAMS[m].levels)[l] || null; openMonthProg(m); } }
+  } catch(e){}
+}); syncBack();
 }
 </script>
 </body>
