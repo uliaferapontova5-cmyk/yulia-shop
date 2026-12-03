@@ -133,6 +133,44 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-wei
 .topbar .tt{flex:1;text-align:center;font:700 15px Manrope;margin-right:70px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .shead{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;background:var(--bg);padding:6px 10px 8px}
 .shead button{width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink)}
+/* Програма місяця */
+.prog{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
+.prog-h{background:linear-gradient(135deg,var(--forest),#2E6B3C);color:#fff;padding:16px 16px 14px;position:relative}
+.prog-h .k{font-size:12px;font-weight:600;opacity:.8;letter-spacing:.2px}
+.prog-h h3{font:800 20px/1.15 Manrope;margin-top:3px}
+.prog-h p{font-size:13px;opacity:.85;margin-top:6px;line-height:1.4}
+.prog-h .all{position:absolute;right:12px;top:12px;font-size:12px;font-weight:600;color:var(--honey);padding:6px 8px}
+.lv{display:flex;gap:6px;padding:12px 12px 0}
+.lv button{flex:1;padding:9px 4px;border-radius:12px;font:700 13px Manrope;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.lv button.on{background:var(--honey);color:#2B1D05;border-color:var(--honey)}
+.sched{padding:12px 14px 4px}
+.slot{display:flex;gap:10px;margin-bottom:10px}
+.slot .t{flex:none;width:62px;font:700 12px Manrope;color:var(--forest);padding-top:3px}
+:root.dark .slot .t{color:var(--honey)}
+.slot ul{list-style:none;flex:1;display:flex;flex-direction:column;gap:5px}
+.slot li{font-size:13.5px;line-height:1.35}
+.slot li small{color:var(--muted)}
+.pfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px 14px;border-top:1px dashed var(--line)}
+.pfoot .sum{font:800 18px Manrope;flex:1}
+.pfoot .sum small{display:block;font:500 11.5px Inter;color:var(--muted)}
+.pfoot button{flex:none;background:var(--forest);color:#fff;font:700 14px Manrope;border-radius:14px;padding:12px 12px;white-space:nowrap}
+.pwarn{margin:0 14px 12px;font-size:12px;color:var(--muted);background:var(--honey-soft);border-radius:12px;padding:8px 10px;line-height:1.4}
+.months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.months button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;font-size:12px;color:var(--muted);line-height:1.25}
+.months button b{display:block;font:700 14px Manrope;color:var(--ink);margin-bottom:2px}
+.months button.now{border-color:var(--honey);box-shadow:0 0 0 2px var(--honey) inset}
+/* Банер знижок */
+.promo{margin-top:16px;background:var(--honey);color:#2B1D05;border-radius:22px;padding:16px;display:flex;gap:14px;align-items:center;cursor:pointer}
+.promo .pct{flex:none;width:64px;height:64px;border-radius:50%;background:#2B1D05;color:var(--honey);display:grid;place-items:center;font:800 20px Manrope}
+.promo h3{font:800 16px/1.2 Manrope}
+.promo p{font-size:13px;margin-top:3px;opacity:.85}
+.tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0}
+.tiers div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.3}
+.tiers b{display:block;font:800 18px Manrope;color:var(--forest)}
+:root.dark .tiers b{color:var(--honey)}
+.soc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.soc a{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 6px;font-size:12.5px;font-weight:600;color:var(--ink);text-decoration:none}
+.soc svg{width:26px;height:26px}
 .demo{font-size:11.5px;color:var(--muted);text-align:center;padding:6px}
 @media (prefers-reduced-motion:reduce){.sheet{transition:none}}
 </style>
@@ -164,6 +202,9 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-wei
   <div class="wrap" id="homeBody">
     <div class="sec-t"><h2>Популярні запити</h2></div>
     <div class="topics" id="topics"></div>
+    <div class="sec-t"><h2>Програма місяця</h2></div>
+    <div id="prog"></div>
+    <div class="promo" id="promo" onclick="openPromo()"><div class="pct">−40%</div><div><h3>Купуйте зі знижкою до 40%</h3><p>Зареєструйтеся через Юлію — знижка 10% одразу, далі більше</p></div></div>
     <div class="sec-t"><h2>Часто замовляють</h2><button onclick="show('cat')">Весь каталог</button></div>
     <div class="rail" id="popular"></div>
   </div>
@@ -186,6 +227,13 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-wei
 <!-- 4. Корисне -->
 <section class="page" id="p-info"><div class="wrap">
   <div class="info green"><h3>Прямі ефіри Юлії</h3><p>Розбираємо продукти, курси і ваші питання наживо. Підпишіться на канал, щоб не пропустити.</p><button class="big" onclick="openLink('https://t.me/Yuliaprimaflora')">Перейти в канал</button></div>
+  <div class="info"><h3>У-Сін: Рік здоров'я</h3><p>12 сезонних програм: щомісяця — підтримка однієї системи організму. Оберіть місяць і рівень.</p><button class="big alt" onclick="openMonths()">Відкрити програми</button></div>
+  <div class="info"><h3>Знижки до 40%</h3><p>Як працює накопичувальна знижка Примафлори і як отримати свою.</p><button class="big alt" onclick="openPromo()">Дізнатися</button></div>
+  <div class="info"><h3>Ми в соцмережах</h3><p>Корисні відео, ефіри та відгуки.</p><div class="soc">
+    <a href="https://t.me/Yuliaprimaflora" onclick="event.preventDefault();openLink(this.href)"><svg viewBox="0 0 24 24" fill="#2AABEE"><path d="M21.5 4.3 2.9 11.5c-1.3.5-1.3 1.3-.2 1.6l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.5zM9.3 14.4l9-5.7c.4-.3.8-.1.5.2l-7.7 7-.3 3.3z"/></svg>Telegram</a>
+    <a href="https://www.instagram.com/yulia_ferapontovva" onclick="event.preventDefault();openLink(this.href)"><svg viewBox="0 0 24 24" fill="none" stroke="#D6249F" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#D6249F"/></svg>Instagram</a>
+    <a href="https://www.tiktok.com/@prymaflora_offcial" onclick="event.preventDefault();openLink(this.href)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 3c.4 2.3 1.8 3.8 4 4v3c-1.5 0-2.8-.4-4-1.2V15a6 6 0 1 1-6-6v3.1a3 3 0 1 0 3 2.9V3z"/></svg>TikTok</a>
+  </div></div>
   <div class="info"><h3>Стати партнером</h3><p>Купувати зі знижкою або будувати власну справу з Примафлора. Юлія розповість, з чого почати.</p><button class="big alt" onclick="askPartner()">Хочу дізнатися більше</button></div>
   <div class="info"><h3>Важливо знати</h3><p>Продукція є дієтичними добавками і не є лікарськими засобами. Під час вагітності, годування груддю, для дітей або при прийомі ліків порадьтеся з лікарем. Консультант — це AI-помічник Юлії.</p></div>
 </div></section>
@@ -230,6 +278,104 @@ const DEMO = [
   {id:'napij-protyzastudnyj',name:'Напій «Протизастудний»',category:'Напої',price:850,short:'Теплий напій у сезон застуд.',usage:'1 ч. л. на 200–300 мл теплої води',contra:'індивідуальна непереносимість',composition:'лимонний пектин, апельсин, малина, липа, солодка'},
   {id:'vidrodzhennya-zhyttya',name:'Відродження життя',category:'Рецепти природи',price:1050,short:'Підтримка кровообігу та судин.',usage:'1–2 капсули 2–3 рази на день після їжі',contra:'некомпенсована гіпертонія',composition:'біофлавоноїди цитрусових, гінкго білоба'}
 ];
+
+/* Програми У-Сін «Рік здоров'я» — за програмами Юлії (Telegram-група) та статтями «Школа по продукції» primaflora.com.ua.
+   Кожен пункт: [id товару в каталозі, назва, коли/як]. Схема прийому (якщо не сказано інше):
+   за 15 хв до їжі таблетку розжувати або розсмоктати, запити пів склянки теплої води з 7–10 краплями екстракту/еліксиру; Вітасофт — 1 капсула після їжі. */
+const PROGRAMS = {
+  1: { title: 'Січень', focus: 'Нирки та сечовивідні шляхи',
+       intro: 'За У-Сін зима — сезон стихії Води, пов\'язаної з нирками. Підтримка в правильний сезон — ключ до балансу.',
+       warn: 'Гострі запалення нирок, сечокам\'яна хвороба — лише після консультації з лікарем.',
+       levels: {
+         'Базова': { am: [['nefrofitam','Нефрофітам','1 табл.'],['dovira','Еліксир «Довіра»','7–10 крапель']], pm: [['nefrofitam','Нефрофітам','1 табл.'],['dovira','Еліксир «Довіра»','7–10 крапель']] },
+         'Стандартна': { am: [['nefrofitam','Нефрофітам','1 табл.'],['dovira','Еліксир «Довіра»','7–10 крапель'],['vitasoft-z-chornym-kmynom','Вітасофт з чорним кмином','1 капс. після їжі']], pm: [['nefrofitam','Нефрофітам','1 табл.'],['dovira','Еліксир «Довіра»','7–10 крапель'],['vitasoft-z-chornym-kmynom','Вітасофт з чорним кмином','1 капс. після їжі']] },
+         'Преміум': { am: [['nefrofitam','Нефрофітам','1 табл.'],['drevo-zhyttya','Древо життя','1 капс.'],['berezy-ekstrakt','Берези екстракт','7–10 крапель'],['vitasoft-z-chornym-kmynom','Вітасофт з чорним кмином','1 капс. після їжі']], pm: [['nefrofitam','Нефрофітам','1 табл.'],['drevo-zhyttya','Древо життя','1 капс.'],['berezy-ekstrakt','Берези екстракт','7–10 крапель'],['vitasoft-z-chornym-kmynom','Вітасофт з чорним кмином','1 капс. після їжі']] }
+       } },
+  2: { title: 'Лютий', focus: 'Кістки, суглоби, хребет',
+       intro: 'Перехід від сезону Води до сезону Дерева. Опорно-руховий апарат зараз найактивніший — підтримка в лютому задає тон на весь рік.',
+       warn: 'При запаленні суглобів зігрівальні процедури — тільки після консультації з лікарем.',
+       levels: {
+         'Базова': { am: [['artrofitam','Артрофітам','1 табл.'],['legka-hoda','Еліксир «Легка хода»','7–10 крапель']], pm: [['artrofitam','Артрофітам','1 табл.'],['legka-hoda','Еліксир «Легка хода»','7–10 крапель']] },
+         'Стандартна': { am: [['artrofitam','Артрофітам','1 табл.'],['legka-hoda','Еліксир «Легка хода»','7–10 крапель'],['vitasoft-z-oblipyhoyu','Вітасофт з обліпихою','1 капс. після їжі']], pm: [['artrofitam','Артрофітам','1 табл.'],['legka-hoda','Еліксир «Легка хода»','7–10 крапель'],['vitasoft-z-oblipyhoyu','Вітасофт з обліпихою','1 капс. після їжі']] },
+         'Преміум': { am: [['artrofitam','Артрофітам','1 табл.'],['legka-hoda','Еліксир «Легка хода»','7–10 крапель'],['vitasoft-z-oblipyhoyu','Вітасофт з обліпихою','1 капс. після їжі']], pm: [['shabelnyka-ekstrakt','Шабельника екстракт','7–10 крапель'],['ruh-zhyttya','Рух життя','1 капс. після їжі']] }
+       } },
+  3: { title: 'Березень', focus: 'Імунітет, лімфа, сезонні алергії',
+       intro: 'Після зими організм перебудовується: імунітет слабшає, активізуються віруси й алергії. Три напрямки: імунітет, очищення лімфи, профілактика алергій.',
+       warn: 'При аутоімунних захворюваннях і вираженій алергії — спершу консультація з лікарем.',
+       levels: {
+         'Базова': { am: [['brokoli-ekstrakt','Броколі екстракт','7 крапель'],['oksamytovyj-dotyk','Еліксир «Оксамитовий дотик»','7 крапель']], pm: [['brokoli-ekstrakt','Броколі екстракт','7 крапель'],['oksamytovyj-dotyk','Еліксир «Оксамитовий дотик»','7 крапель']] },
+         'Стандартна': { am: [['fitoal','Фітоал','1 табл.'],['brokoli-ekstrakt','Броколі екстракт','7–10 крапель'],['vitasoft-z-chornym-kmynom','Вітасофт з чорним кмином','1 капс. після їжі']], pm: [['fitoal','Фітоал','1 табл.'],['oksamytovyj-dotyk','Еліксир «Оксамитовий дотик»','7–10 крапель']] },
+         'Преміум': { am: [['fitoal','Фітоал','1 табл.'],['oksamytovyj-dotyk','Еліксир «Оксамитовий дотик»','7–10 крапель'],['syla-morya','Сила моря','1 капс. після їжі']], pm: [['fitoal','Фітоал','1 табл.'],['oksamytovyj-dotyk','Еліксир «Оксамитовий дотик»','7–10 крапель'],['vitasoft-z-chornym-kmynom','Вітасофт з чорним кмином','1 капс. після їжі']] }
+       } },
+  4: { title: 'Квітень', focus: 'Печінка та жовчний міхур',
+       intro: 'Навесні організм природно активізує очищення, печінка й жовчний працюють інтенсивніше. Акцент: м\'яке очищення, відтік жовчі, обмін речовин.',
+       warn: 'Великі камені в жовчному міхурі чи протоках — тільки після консультації з лікарем.',
+       levels: {
+         'Базова': { am: [['brokoli-ekstrakt','Броколі екстракт','5–7 крапель'],['betulinu-ekstrakt','Бетуліну екстракт','7 крапель']], pm: [['brokoli-ekstrakt','Броколі екстракт','5–7 крапель'],['betulinu-ekstrakt','Бетуліну екстракт','7 крапель']] },
+         'Стандартна': { am: [['gepatofitam','Гепатофітам','1 табл.'],['vitasoft-z-chornym-kmynom','Вітасофт з чорним кмином','1 капс.'],['brokoli-ekstrakt','Броколі екстракт','7–10 крапель']], pm: [['gepatofitam','Гепатофітам','1 табл.'],['vitasoft-z-chornym-kmynom','Вітасофт з чорним кмином','1 капс.'],['betulinu-ekstrakt','Бетуліну екстракт','7–10 крапель']] },
+         'Преміум': { am: [['gepatofitam','Гепатофітам','1 табл.'],['vitasoft-z-chornym-kmynom','Вітасофт з чорним кмином','1 капс.'],['drevo-zhyttya','Древо життя','1 капс.'],['brokoli-ekstrakt','Броколі екстракт','7–10 крапель']], pm: [['gepatofitam','Гепатофітам','1 табл.'],['vitasoft-z-chornym-kmynom','Вітасофт з чорним кмином','1 капс.'],['forma-zhyttya','Форма життя','1 капс.'],['brokoli-ekstrakt','Броколі екстракт','7–10 крапель']] }
+       } },
+  5: { title: 'Травень', focus: 'Очі, «Здоровий зір»',
+       intro: 'Травень — найкращий час подбати про очі, особливо при навантаженні від гаджетів: менше сухості й втоми, підтримка структур ока.',
+       warn: 'Екстракти приймаються лише всередину. Нічого не закапуйте в очі без призначення офтальмолога.',
+       levels: {
+         'Базова': { am: [['chornytsi-ekstrakt','Чорниці екстракт','5 крапель'],['propolisu-ekstrakt','Прополісу екстракт','5 крапель'],['sofory-ekstrakt','Софори екстракт','5 крапель']], pm: [['chornytsi-ekstrakt','Чорниці екстракт','5 крапель'],['propolisu-ekstrakt','Прополісу екстракт','5 крапель'],['sofory-ekstrakt','Софори екстракт','5 крапель']] },
+         'Стандартна': { am: [['okofitam','Окофітам','1 табл.'],['propolisu-ekstrakt','Прополісу екстракт','7 крапель']], pm: [['okofitam','Окофітам','1 табл.'],['chornytsi-ekstrakt','Чорниці екстракт','7 крапель']] },
+         'Преміум': { am: [['okofitam','Окофітам','1 табл.'],['propolisu-ekstrakt','Прополісу екстракт','7 крапель'],['vidrodzhennya-zhyttya','Відродження життя','1 капс. після їжі']], pm: [['okofitam','Окофітам','1 табл.'],['chornytsi-ekstrakt','Чорниці екстракт','7 крапель']] }
+       } },
+  6: { title: 'Червень', focus: 'Серце та судини',
+       intro: 'На початку літа — увага серцево-судинній системі: кровообіг, міцні судини, менший вплив стресу. Профілактика простіша за лікування.',
+       warn: 'Якщо ви приймаєте ліки від тиску, серця чи для розрідження крові — узгодьте програму з лікарем.',
+       levels: {
+         'Базова': { am: [['astragalu-ekstrakt','Астрагалу екстракт','7 крапель'],['venotonik','Еліксир «Венотонік»','7 крапель']], pm: [['astragalu-ekstrakt','Астрагалу екстракт','7 крапель'],['venotonik','Еліксир «Венотонік»','7 крапель']] },
+         'Стандартна': { am: [['kardiofitam','Кардіофітам','1 табл.'],['astragalu-ekstrakt','Астрагалу екстракт','7–10 крапель']], pm: [['kardiofitam','Кардіофітам','1 табл.'],['pivoniyi-ekstrakt','Півонії екстракт','7–10 крапель']] },
+         'Преміум': { am: [['kardiofitam','Кардіофітам','1 табл.'],['astragalu-ekstrakt','Астрагалу екстракт','7–10 крапель'],['vitasoft-z-likopenom','Вітасофт з лікопеном','1 капс. після їжі']], pm: [['kardiofitam','Кардіофітам','1 табл.'],['pivoniyi-ekstrakt','Півонії екстракт','7–10 крапель']] }
+       } },
+  7: { title: 'Липень', focus: 'Ендокринна система',
+       intro: 'Ендокринна система керує обміном речовин, енергією, настроєм і вагою. Липень — час підтримати залози й адаптацію до спеки та стресу.',
+       warn: 'При захворюваннях щитоподібної залози, діабеті або прийомі гормонів — тільки після консультації з лікарем.',
+       levels: {
+         'Стандартна': { am: [['zolotogo-vusa-ekstrakt','Золотого вуса екстракт','5 крапель'],['brokoli-ekstrakt','Броколі екстракт','5 крапель']], pm: [['zolotogo-vusa-ekstrakt','Золотого вуса екстракт','5 крапель'],['brokoli-ekstrakt','Броколі екстракт','5 крапель']] }
+       } },
+  8: { title: 'Серпень', focus: 'Шлунок і підшлункова залоза',
+       intro: 'Перехід від Вогню до Металу, панує стихія Землі. Після літніх перевантажень (важка їжа, холодні напої, солодке) травлення потребує підтримки перед осінню.',
+       warn: 'Гострий панкреатит, діабет 1 типу — лише під наглядом лікаря.',
+       note: 'Схема за матеріалами «Школи по продукції» Примафлори; дозування — за інструкцією на упаковці. Детальну програму уточнить Юлія.',
+       levels: {
+         'Базова': { am: [['pankreafitam','Панкреафітам','за інструкцією'],['vitasoft-zi-skvalenom','Вітасофт зі скваленом','1 капс. після їжі']], pm: [['pankreafitam','Панкреафітам','за інструкцією'],['vitasoft-zi-skvalenom','Вітасофт зі скваленом','1 капс. після їжі']] }
+       } },
+  9: { title: 'Вересень', focus: 'Товстий кишківник та імунітет',
+       intro: 'Земля поступається Металу: час очистити кишківник після літа й підготувати імунітет до зими.',
+       warn: 'Запальні захворювання кишківника в загостренні, аутоімунні хвороби — спершу консультація з лікарем.',
+       note: 'Схема за матеріалами «Школи по продукції» Примафлори; дозування — за інструкцією на упаковці. Детальну програму уточнить Юлія.',
+       levels: {
+         'Базова': { am: [['chystota-zhyttya','Чистота життя','за інструкцією']], pm: [['chystota-zhyttya','Чистота життя','за інструкцією']] }
+       } },
+  10: { title: 'Жовтень', focus: 'Легені та верхні дихальні шляхи',
+       intro: 'За У-Сін жовтень відповідає за легені, горло, ніс, бронхи й вуха. Час профілактики, щоб пройти осінь здоровими.',
+       warn: 'Висока температура, задишка, біль у грудях — негайно до лікаря.',
+       levels: {
+         'Базова': { am: [['pulmofitam','Пульмофітам','1 табл.'],['zdorov-ya','Еліксир «Здоров\'я»','7–10 крапель']], pm: [['pulmofitam','Пульмофітам','1 табл.'],['zdorov-ya','Еліксир «Здоров\'я»','7–10 крапель']] },
+         'Стандартна': { am: [['pulmofitam','Пульмофітам','1 табл.'],['zdorov-ya','Еліксир «Здоров\'я»','7–10 крапель'],['vitasoft-z-oblipyhoyu','Вітасофт з обліпихою','1 капс. після їжі']], pm: [['pulmofitam','Пульмофітам','1 табл.'],['zdorov-ya','Еліксир «Здоров\'я»','7–10 крапель'],['vitasoft-z-oblipyhoyu','Вітасофт з обліпихою','1 капс. після їжі']] },
+         'Преміум': { am: [['pulmofitam','Пульмофітам','1 табл.'],['dyhannya-zhyttya','Дихання життя','1 капс.'],['zdorov-ya','Еліксир «Здоров\'я»','7–10 крапель'],['vitasoft-z-oblipyhoyu','Вітасофт з обліпихою','1 капс. після їжі']], pm: [['pulmofitam','Пульмофітам','1 табл.'],['dyhannya-zhyttya','Дихання життя','1 капс.'],['zdorov-ya','Еліксир «Здоров\'я»','7–10 крапель'],['vitasoft-z-oblipyhoyu','Вітасофт з обліпихою','1 капс. після їжі']] }
+       } },
+  11: { title: 'Листопад', focus: 'Шкіра, волосся, нігті, сполучна тканина',
+       intro: 'Шкіра — природний «барометр» здоров\'я. Підтримуємо обмін речовин у шкірі й волоссі, кровообіг, еластичність і зволоження.',
+       warn: 'Хронічні шкірні захворювання в загостренні — спершу консультація з дерматологом.',
+       levels: {
+         'Базова': { am: [['lopuhu-ekstrakt','Лопуха екстракт','7–10 крапель одразу після пробудження'],['vitasoft-zi-skvalenom','Вітасофт зі скваленом','1 капс. після їжі']], pm: [['lopuhu-ekstrakt','Лопуха екстракт','7–10 крапель'],['vitasoft-zi-skvalenom','Вітасофт зі скваленом','1 капс. після їжі']] },
+         'Стандартна': { am: [['gerontofitam','Геронтофітам','1 табл.'],['lopuhu-ekstrakt','Лопуха екстракт','7–10 крапель'],['vitasoft-zi-skvalenom','Вітасофт зі скваленом','1 капс. після їжі']], pm: [['gerontofitam','Геронтофітам','1 табл.'],['lopuhu-ekstrakt','Лопуха екстракт','7–10 крапель'],['vitasoft-zi-skvalenom','Вітасофт зі скваленом','1 капс. після їжі']] },
+         'Преміум': { am: [['gerontofitam','Геронтофітам','1 табл.'],['zhyttya-shkiry','Життя шкіри','1 капс.'],['lopuhu-ekstrakt','Лопуха екстракт','7–10 крапель'],['vitasoft-zi-skvalenom','Вітасофт зі скваленом','1 капс. після їжі']], pm: [['gerontofitam','Геронтофітам','1 табл.'],['zhyttya-shkiry','Життя шкіри','1 капс.'],['lopuhu-ekstrakt','Лопуха екстракт','7–10 крапель'],['vitasoft-zi-skvalenom','Вітасофт зі скваленом','1 капс. після їжі']] }
+       } },
+  12: { title: 'Грудень', focus: 'Нервова система',
+       intro: 'Організм сповільнює метаболізм і відновлюється. Зимове «перезавантаження» нервової системи — стійкість до стресу, рівні емоції, кращий сон перед новим роком.',
+       warn: 'Епілепсія чи судомні стани, гострі запалення нирок — тільки після консультації з лікарем.',
+       levels: {
+         'Базова': { am: [['nevrofitam','Неврофітам','1 табл.'],['relaks','Еліксир «Релакс»','7–10 крапель']], pm: [['nevrofitam','Неврофітам','1 табл.'],['romashky-ekstrakt','Ромашки екстракт','7–10 крапель']] },
+         'Стандартна': { am: [['nevrofitam','Неврофітам','1 табл.'],['m-yaty-ekstrakt','М\'яти екстракт','7–10 крапель'],['vitasoft-z-chornym-kmynom','Вітасофт з чорним кмином','1 капс. після їжі']], pm: [['nevrofitam','Неврофітам','1 табл.'],['m-yaty-ekstrakt','М\'яти екстракт','7–10 крапель'],['vitasoft-z-chornym-kmynom','Вітасофт з чорним кмином','1 капс. після їжі']] },
+         'Преміум': { am: [['nevrofitam','Неврофітам','1 табл.'],['vitaminy-zhyttya','Вітаміни життя','1 капс.'],['m-yaty-ekstrakt','М\'яти екстракт','7–10 крапель'],['vitasoft-z-chornym-kmynom','Вітасофт з чорним кмином','1 капс. після їжі']], pm: [['nevrofitam','Неврофітам','1 табл.'],['vitaminy-zhyttya','Вітаміни життя','1 капс.'],['ginkgo-biloba-ekstrakt','Гінкго білоба екстракт','7–10 крапель'],['vitasoft-z-chornym-kmynom','Вітасофт з чорним кмином','1 капс. після їжі']] }
+       } }
+};
 
 const tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData ? Telegram.WebApp : null;
 if (tg){ tg.ready(); tg.expand(); try{ tg.setHeaderColor('#1F4D2B'); tg.setBackgroundColor(tg.colorScheme==='dark'?'#0F1511':'#F4F2EC'); }catch(e){} }
@@ -285,13 +431,71 @@ document.addEventListener('click', e => {
   const c = e.target.closest('.card,.mini'); if (c) openProduct(c.dataset.id);
 });
 
+/* Програма місяця */
+const MONTH_NOW = new Date().getMonth() + 1;
+let progMonth = MONTH_NOW, progLevel = null;
+const norm = s => String(s||'').toLowerCase().replace(/[’'`ʼ«»"]/g,'').replace(/\s+/g,' ').trim();
+function resolveItem(id, name){
+  if (byId[id]) return byId[id];
+  const key = norm(name).replace(/^(еліксир|вітасофт)\s*/,'').split(' ')[0].slice(0,6);
+  return products.find(p => norm(p.name).includes(key)) || null;
+}
+function progItems(lv){ const seen = {}; const out = []; ['am','pm'].forEach(k => (lv[k]||[]).forEach(([id,name]) => { const p = resolveItem(id,name); const key = p ? p.id : name; if (!seen[key]){ seen[key]=1; out.push({p, name}); } })); return out; }
+function progHtml(m, level, inSheet){
+  const P = PROGRAMS[m]; if (!P) return '';
+  const names = Object.keys(P.levels); const lvName = names.includes(level) ? level : (names.includes('Стандартна') ? 'Стандартна' : names[0]);
+  const lv = P.levels[lvName]; const items = progItems(lv);
+  const total = items.reduce((s,i) => s + (i.p ? i.p.price : 0), 0); const missing = items.filter(i => !i.p).length;
+  const li = arr => (arr||[]).map(([id,name,how]) => `<li>${esc(name)} <small>· ${esc(how)}</small></li>`).join('');
+  return `<div class="prog"><div class="prog-h"><div class="k">${esc(P.title)} · У-Сін</div><h3>${esc(P.focus)}</h3><p>${esc(P.intro)}</p>${inSheet?'':'<button class="all" onclick="openMonths()">Усі місяці ›</button>'}</div>
+    ${names.length>1?`<div class="lv">${names.map(n => `<button class="${n===lvName?'on':''}" onclick="setLevel(${m},'${n}',${inSheet?1:0})">${n}</button>`).join('')}</div>`:''}
+    <div class="sched"><div class="slot"><div class="t">Ранок</div><ul>${li(lv.am)}</ul></div><div class="slot"><div class="t">Вечір</div><ul>${li(lv.pm)}</ul></div>
+    <p style="font-size:12px;color:var(--muted);margin:-2px 0 8px">${P.note ? esc(P.note) : 'За 15 хв до їжі: таблетку розжувати, запити пів склянки теплої води з краплями. Вітасофт — після їжі.'}</p></div>
+    <div class="pwarn">⚠️ ${esc(P.warn)} Не є лікарським засобом. При вагітності, годуванні, для дітей та при прийомі ліків — порадьтеся з лікарем.</div>
+    <div class="pfoot"><div class="sum">${total ? money(total) : '—'}<small>набір на старт · ${items.length} шт.${missing ? ' · ' + missing + ' уточнить Юлія' : ''}</small></div><button onclick="addProgram(${m},'${lvName}')">Замовити програму</button></div></div>`;
+}
+function renderProg(){ $('prog').innerHTML = progHtml(progMonth, progLevel, false); }
+window.setLevel = (m, lvl, inSheet) => { haptic(); progLevel = lvl; if (inSheet){ renderSheetProg(m, lvl); } else { progMonth = m; renderProg(); } };
+let sheetProg = null;
+function renderSheetProg(m, lvl){ sheetProg = {m, lvl}; if (sheetOpen()) { renderSheet(); } }
+window.openMonthProg = m => { sheetProg = {m, lvl: progLevel}; openSheet(() => progHtml(sheetProg.m, sheetProg.lvl, true)); };
+window.openMonths = () => openSheet(() => `<h2>У-Сін: Рік здоров'я</h2><p class="note" style="margin-top:4px">Щомісяця — підтримка однієї системи організму за східною системою п'яти стихій. Оберіть місяць:</p>
+  <div class="months">${Object.keys(PROGRAMS).map(k => `<button class="${+k===MONTH_NOW?'now':''}" onclick="openMonthProg(${k})"><b>${PROGRAMS[k].title}</b>${esc(PROGRAMS[k].focus)}</button>`).join('')}</div>
+  <p class="note">Програми складено за матеріалами Примафлори та досвідом Юлії. Це підтримка організму, а не лікування.</p>`);
+window.addProgram = (m, lvName) => {
+  const items = progItems(PROGRAMS[m].levels[lvName]).filter(i => i.p);
+  items.forEach(i => { cart[i.p.id] = (cart[i.p.id]||0) + 1; });
+  saveCart(); renderGrid(); refreshMinis();
+  try{ tg.HapticFeedback.notificationOccurred('success'); }catch(e){}
+  openCart();
+};
+
+/* Знижки */
+window.openPromo = () => openSheet(() => `<h2>Знижка до 40% на всю продукцію</h2>
+  <p class="note" style="font-size:14px;color:var(--ink)">У Примафлори накопичувальна система: 1 бал = 1 грн покупок. Що більше купуєте ви (і ті, кого запросили), то більша знижка.</p>
+  <div class="tiers"><div><b>10%</b>одразу після реєстрації</div><div><b>20%</b>від 700 балів</div><div><b>30%</b>від 4 000 балів</div><div><b>40%</b>4 000 балів за місяць</div></div>
+  <div class="blk"><b>Як отримати</b>Залиште ім'я та телефон — Юлія зареєструє вас у своїй команді, видасть номер картки клієнта й допоможе з першим замовленням. Анкета — 25 грн.</div>
+  <label>Ім'я</label><input class="f" id="l_name" autocomplete="name">
+  <label>Телефон</label><input class="f" id="l_phone" type="tel" placeholder="+380" autocomplete="tel">
+  <button class="big" id="leadBtn" onclick="sendLead()">Хочу знижку</button>
+  <p class="note">Умови — за маркетинг-планом Примафлори (знижку 30% потрібно підтверджувати хоча б однією покупкою на рік). Натискаючи кнопку, ви погоджуєтеся, що Юлія вам зателефонує.</p>`);
+window.sendLead = async () => {
+  const name = $('l_name').value.trim(), phone = $('l_phone').value.trim();
+  if (!name || phone.replace(/\D/g,'').length < 9){ alertMsg('Вкажіть, будь ласка, ім\'я і телефон'); return; }
+  const b = $('leadBtn'); b.disabled = true; b.textContent = 'Надсилаємо…';
+  try {
+    if (!demo){ const r = await api('lead', { lead: { name, phone } }); if (!r.ok) throw new Error(r.error); }
+    openSheet(`<div class="empty"><div style="font-size:54px">🌿</div><h2 style="margin:10px 0">Дякуємо, ${esc(name)}!</h2><p>Юлія зв'яжеться з вами найближчим часом і все оформить.</p><button class="big" onclick="closeSheet()">Чудово</button></div>`, 'reset');
+  } catch(e){ b.disabled = false; b.textContent = 'Хочу знижку'; alertMsg('Не вдалося надіслати: ' + e.message); }
+};
+
 /* Каталог */
 async function loadCatalog(){
   try { const r = await fetch(API + '?action=catalog').then(r => r.json()); products = r.products || []; if (!products.length) throw 0; }
   catch(e){ demo = true; products = DEMO; }
   byId = {}; products.forEach(p => byId[p.id] = p);
   $('popular').innerHTML = POPULAR.map(id => byId[id]).filter(Boolean).map(cardHtml).join('');
-  renderCats(); renderGrid(); updateCart();
+  renderCats(); renderGrid(); updateCart(); renderProg();
   if (demo) $('homeBody').insertAdjacentHTML('beforeend', '<p class="demo">Прев\'ю з прикладами товарів. У Telegram показується весь каталог з фото.</p>');
 }
 function renderCats(){
@@ -308,15 +512,24 @@ function renderGrid(){
 }
 
 /* Товар */
+const fullCache = {};
+function fullHtml(t){ return `<details class="blk" open><summary style="font-weight:700;cursor:pointer">Повний опис від виробника</summary><div style="white-space:pre-line;margin-top:8px">${esc(t)}</div><p class="note">Опис наведено зі сторінки виробника primaflora.com.ua. Дієтична добавка не є лікарським засобом.</p></details>`; }
+async function loadFull(id){
+  if (demo || fullCache[id] !== undefined) return;
+  try { const r = await fetch(API + '?action=product&id=' + encodeURIComponent(id)).then(r => r.json()); fullCache[id] = (r.ok && r.full) ? r.full : ''; }
+  catch(e){ fullCache[id] = ''; }
+  const box = $('fullDesc'); if (box && sheetOpen()) box.innerHTML = fullCache[id] ? fullHtml(fullCache[id]) : '';
+}
 function openProduct(id){
-  const p = byId[id]; if (!p) return;
+  const p = byId[id]; if (!p) return; setTimeout(() => loadFull(id), 0);
   const rel = (p.related||[]).map(r => byId[r]).filter(Boolean);
   openSheet(() => `<div class="ph">${pic(p)}</div><h2>${esc(p.name)}</h2>
     <div class="total" style="margin-top:6px"><span class="price" style="font-size:22px">${money(p.price)}</span></div>
-    ${p.short?`<div class="blk">${esc(String(p.short).split('\n')[0])}</div>`:''}
+    ${p.short?`<div class="blk" style="white-space:pre-line">${esc(p.short)}</div>`:''}
     ${p.composition?`<div class="blk"><b>Склад</b>${esc(p.composition)}</div>`:''}
     ${p.usage?`<div class="blk"><b>Як приймати</b>${esc(p.usage)}</div>`:''}
     ${p.contra?`<div class="blk"><b>Протипоказання</b>${esc(p.contra)}</div>`:''}
+    <div id="fullDesc">${fullCache[p.id] ? fullHtml(fullCache[p.id]) : (demo ? '' : '<div class="blk" style="color:var(--muted)">Завантажуємо повний опис…</div>')}</div>
     <button class="big" onclick="addToCart('${esc(p.id)}');goBack()">Додати в кошик</button>
     <button class="big alt" onclick="closeSheet();ask('Розкажіть детальніше про ${esc(p.name).replace(/'/g,'')}')">Запитати консультанта</button>
     ${rel.length?`<div class="sec-t"><h2>Разом часто беруть</h2></div>${rel.map(miniHtml).join('')}`:''}
@@ -354,6 +567,7 @@ function checkout(){
     <label>Телефон</label><input class="f" id="f_phone" type="tel" placeholder="+380" value="${esc(s.phone||'')}">
     <label>Місто</label><input class="f" id="f_city" value="${esc(s.city||'')}">
     <label>Відділення або поштомат Нової пошти</label><input class="f" id="f_np" inputmode="numeric" value="${esc(s.np||'')}">
+    <label>Номер картки клієнта Примафлори <span style="font-weight:400">(якщо є)</span></label><input class="f" id="f_code" inputmode="numeric" placeholder="Для знижки за вашою карткою" value="${esc(s.code||'')}">
     <label>Оплата</label><select class="f" id="f_pay"><option>Накладений платіж</option><option>Переказ на карту</option></select>
     <label>Коментар</label><textarea class="f" id="f_comment" rows="2" placeholder="Необов'язково"></textarea>
     <div class="total"><span>До сплати</span><span>${money(cartTotal())}</span></div>
@@ -363,9 +577,9 @@ function checkout(){
 window.checkout = checkout;
 async function sendOrder(){
   const g = id => $(id).value.trim();
-  const order = { name:g('f_name'), phone:g('f_phone'), city:g('f_city'), np:g('f_np'), payment:g('f_pay'), comment:g('f_comment'), items: cartItems().map(i => ({ id:i.id, qty:i.qty })) };
+  const order = { name:g('f_name'), phone:g('f_phone'), city:g('f_city'), np:g('f_np'), payment:g('f_pay'), code:g('f_code'), comment:g('f_comment'), items: cartItems().map(i => ({ id:i.id, qty:i.qty })) };
   if (!order.name || !order.phone || !order.city || !order.np){ alertMsg('Заповніть, будь ласка, ім\'я, телефон, місто й відділення'); return; }
-  ls.set('contact', JSON.stringify({ name:order.name, phone:order.phone, city:order.city, np:order.np }));
+  ls.set('contact', JSON.stringify({ name:order.name, phone:order.phone, city:order.city, np:order.np, code:order.code }));
   const btn = $('sendBtn'); btn.disabled = true; btn.textContent = 'Надсилаємо…';
   try {
     if (demo) throw new Error('у прев\'ю замовлення не надсилаються');
@@ -419,7 +633,13 @@ async function sendQ(){
     typing.remove(); if (!r.ok) throw new Error(r.error);
     addMsg(r.text, 'bot'); chatHistory.push({ role:'assistant', content:r.text });
     (r.products||[]).map(id => byId[id]).filter(Boolean).forEach(p => addHtml(miniHtml(p)));
-  } catch(e){ typing.remove(); addMsg('Вибачте, зараз не вдалося відповісти. Спробуйте ще раз або напишіть Юлії напряму.', 'bot'); }
+  } catch(e){
+    typing.remove(); console.error('chat error', e);
+    const m = String(e && e.message || '');
+    addMsg(m === 'unauthorized' ? 'Відкрийте, будь ласка, магазин через кнопку «🛍 Магазин» у боті — тоді консультант зможе відповісти.'
+      : m === 'ai_unavailable' ? 'Консультант тимчасово недоступний. Юлія вже отримала сповіщення. Ви можете оформити замовлення в каталозі або написати їй напряму.'
+      : 'Вибачте, зараз не вдалося відповісти. Спробуйте ще раз за хвилину або напишіть Юлії напряму.', 'bot');
+  }
 }
 window.sendQ = sendQ;
 
