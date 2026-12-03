@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Магазин здоров'я Юлії</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:var(--tg-theme-bg-color,#fff);
+    --bg2:var(--tg-theme-secondary-bg-color,#f3f6f2);
+    --text:var(--tg-theme-text-color,#1b1f1b);
+    --hint:var(--tg-theme-hint-color,#7a857a);
+    --accent:#2e7d32;
+    --accent-soft:#e8f5e9;
+    --btn-text:#fff;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg2);color:var(--text);font-size:15px;padding-bottom:72px}
+  header{background:var(--bg);padding:14px 16px 10px;position:sticky;top:0;z-index:5;border-bottom:1px solid rgba(0,0,0,.05)}
+  header h1{font-size:18px;font-weight:700}
+  header p{font-size:12px;color:var(--hint);margin-top:2px}
+  .page{display:none;padding:12px}
+  .page.active{display:block}
+  nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);display:flex;border-top:1px solid rgba(0,0,0,.08);z-index:10;padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;border:0;background:none;padding:8px 2px 10px;font-size:11px;color:var(--hint);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;position:relative}
+  nav button .ic{font-size:21px;line-height:1}
+  nav button.active{color:var(--accent);font-weight:600}
+  .badge{position:absolute;top:4px;right:calc(50% - 22px);background:#e53935;color:#fff;border-radius:9px;font-size:10px;min-width:17px;height:17px;line-height:17px;padding:0 4px}
+  .badge:empty{display:none}
+
+  /* Чат */
+  #chat{display:flex;flex-direction:column;gap:8px;min-height:calc(100vh - 200px)}
+  .msg{max-width:86%;padding:10px 12px;border-radius:var(--radius);line-height:1.4;white-space:pre-wrap;word-wrap:break-word}
+  .msg.bot{background:var(--bg);align-self:flex-start;border-bottom-left-radius:4px}
+  .msg.me{background:var(--accent);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+  .msg.typing{color:var(--hint);font-style:italic}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+  .chip{background:var(--bg);border:1px solid var(--accent);color:var(--accent);border-radius:16px;padding:6px 11px;font-size:13px;cursor:pointer}
+  .chat-input{position:fixed;left:0;right:0;bottom:62px;background:var(--bg);padding:8px 10px;display:flex;gap:8px;border-top:1px solid rgba(0,0,0,.06)}
+  .chat-input textarea{flex:1;border:1px solid rgba(0,0,0,.12);border-radius:20px;padding:9px 14px;font:inherit;resize:none;height:40px;background:var(--bg2);color:var(--text)}
+  .chat-input button{border:0;background:var(--accent);color:#fff;border-radius:50%;width:40px;height:40px;font-size:18px;cursor:pointer}
+  #page-chat{padding-bottom:70px}
+
+  /* Каталог */
+  .search{width:100%;border:1px solid rgba(0,0,0,.1);border-radius:12px;padding:10px 12px;font:inherit;background:var(--bg);color:var(--text);margin-bottom:10px}
+  .cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px;scrollbar-width:none}
+  .cats::-webkit-scrollbar{display:none}
+  .cat{white-space:nowrap;background:var(--bg);border-radius:16px;padding:6px 12px;font-size:13px;border:1px solid rgba(0,0,0,.08);cursor:pointer}
+  .cat.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .card{background:var(--bg);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
+  .card .ph{aspect-ratio:1/1;background:var(--accent-soft) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:42px}
+  .card .b{padding:8px 10px 10px;display:flex;flex-direction:column;gap:4px;flex:1}
+  .card .n{font-size:13px;font-weight:600;line-height:1.25}
+  .card .pr{font-weight:700;color:var(--accent);margin-top:auto}
+  .add{border:0;background:var(--accent);color:#fff;border-radius:10px;padding:8px;font-size:13px;font-weight:600;cursor:pointer;width:100%}
+  .add.in{background:var(--accent-soft);color:var(--accent)}
+  .mini{background:var(--bg);border-radius:var(--radius);padding:10px;display:flex;gap:10px;align-items:center;margin:2px 0;max-width:92%}
+  .mini .ph{width:54px;height:54px;border-radius:10px;background:var(--accent-soft) center/cover;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:24px}
+  .mini .info{flex:1;min-width:0}
+  .mini .n{font-size:13px;font-weight:600}
+  .mini .pr{font-size:13px;color:var(--accent);font-weight:700}
+  .mini .add{width:auto;padding:7px 10px}
+
+  /* Модалка товару / кошик */
+  .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:20;display:none}
+  .sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow-y:auto;background:var(--bg);border-radius:18px 18px 0 0;z-index:21;padding:16px 16px 24px;transform:translateY(100%);transition:transform .25s}
+  .sheet.open{transform:none}
+  .sheet h2{font-size:18px;margin-bottom:6px}
+  .sheet .ph{height:200px;border-radius:12px;background:var(--accent-soft) center/contain no-repeat;margin-bottom:12px;display:flex;align-items:center;justify-content:center;font-size:60px}
+  .sec{margin-top:10px}
+  .sec b{display:block;font-size:13px;color:var(--hint);margin-bottom:2px;font-weight:600}
+  .close{position:absolute;right:14px;top:12px;border:0;background:var(--bg2);border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;color:var(--text)}
+  .row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.06)}
+  .row .n{flex:1;font-size:14px}
+  .qty{display:flex;align-items:center;gap:8px}
+  .qty button{width:28px;height:28px;border-radius:50%;border:1px solid var(--accent);background:none;color:var(--accent);font-size:16px;cursor:pointer}
+  .total{display:flex;justify-content:space-between;font-size:17px;font-weight:700;margin:12px 0}
+  label{display:block;font-size:13px;color:var(--hint);margin:10px 0 4px}
+  input,select,textarea.f{width:100%;border:1px solid rgba(0,0,0,.12);border-radius:10px;padding:10px 12px;font:inherit;background:var(--bg2);color:var(--text)}
+  .big{width:100%;border:0;background:var(--accent);color:#fff;border-radius:12px;padding:14px;font-size:16px;font-weight:700;margin-top:16px;cursor:pointer}
+  .big:disabled{opacity:.6}
+  .note{font-size:12px;color:var(--hint);margin-top:10px;line-height:1.4}
+  .empty{text-align:center;color:var(--hint);padding:40px 20px}
+  .box{background:var(--bg);border-radius:var(--radius);padding:14px;margin-bottom:10px}
+  .box h3{font-size:15px;margin-bottom:6px}
+  .box p{font-size:14px;line-height:1.45;color:var(--text)}
+  .order{background:var(--bg);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+  .order .top{display:flex;justify-content:space-between;font-size:13px;color:var(--hint);margin-bottom:6px}
+  .order .it{font-size:14px;white-space:pre-wrap;line-height:1.4}
+  .order .ft{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+  .status{font-size:12px;background:var(--accent-soft);color:var(--accent);padding:3px 8px;border-radius:8px}
+  .cart-fab{position:fixed;right:14px;bottom:76px;background:var(--accent);color:#fff;border-radius:24px;padding:10px 16px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.2);z-index:9;cursor:pointer;display:none}
+  #page-chat.active ~ .cart-fab{bottom:130px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌿 Магазин здоров'я Юлії</h1>
+  <p>Українські трав'яні продукти Примафлора</p>
+</header>
+
+<!-- 1. Консультант -->
+<section class="page active" id="page-chat">
+  <div id="chat"></div>
+</section>
+
+<!-- 2. Каталог -->
+<section class="page" id="page-catalog">
+  <input class="search" id="search" placeholder="🔍 Пошук: прополіс, тиск, імунітет…">
+  <div class="cats" id="cats"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<!-- 3. Мої замовлення -->
+<section class="page" id="page-orders">
+  <div id="orders"><div class="empty">Завантаження…</div></div>
+</section>
+
+<!-- 4. Корисне -->
+<section class="page" id="page-info">
+  <div class="box">
+    <h3>🎥 Прямі ефіри</h3>
+    <p>Юлія регулярно проводить ефіри про здоров'я та продукти. Підпишіться на канал, щоб не пропустити.</p>
+    <button class="big" onclick="openLink('https://t.me/Yuliaprimaflora')">Перейти в канал</button>
+  </div>
+  <div class="box">
+    <h3>🤝 Стати партнером</h3>
+    <p>Хочете купувати зі знижкою або будувати власну справу з Примафлора? Напишіть Юлії — вона все розповість.</p>
+    <button class="big" onclick="askPartner()">Хочу дізнатися більше</button>
+  </div>
+  <div class="box">
+    <h3>ℹ️ Важливо</h3>
+    <p>Продукція є дієтичними добавками і не є лікарськими засобами. Перед застосуванням, особливо під час вагітності, годування груддю, для дітей чи при прийомі ліків, проконсультуйтеся з лікарем.</p>
+  </div>
+</section>
+
+<div class="cart-fab" id="cartFab" onclick="openCart()">🛒 <span id="fabText"></span></div>
+
+<nav>
+  <button class="active" data-p="chat"><span class="ic">💬</span>Замовити</button>
+  <button data-p="catalog"><span class="ic">🛍</span>Каталог</button>
+  <button data-p="orders"><span class="ic">🔁</span>Мої замовлення</button>
+  <button data-p="info"><span class="ic">🎥</span>Корисне</button>
+</nav>
+
+<div class="sheet-bg" id="sheetBg" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet"></div>
+
+<script>
+/* ====== НАЛАШТУВАННЯ ====== */
+const API = 'https://script.google.com/macros/s/AKfycbxDEPWAah8_HsV5CzsvPT9UKjnl91Rfrz8IIErWP7A7qq5ZWTJiBQR0SJrxgy3Ahr4o6Q/exec';
+
+const tg = window.Telegram ? Telegram.WebApp : null;
+if (tg) { tg.ready(); tg.expand(); }
+const initData = tg ? tg.initData : '';
+
+let products = [];
+let byId = {};
+let cart = JSON.parse(localStorageGet('cart') || '{}');
+let chatHistory = [];
+let curCat = 'Усі';
+
+function localStorageGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function localStorageSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function money(n){ return Number(n).toLocaleString('uk-UA') + ' грн'; }
+function haptic(){ try { tg && tg.HapticFeedback.impactOccurred('light'); } catch(e){} }
+
+async function api(action, data){
+  const r = await fetch(API, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify(Object.assign({ action, initData }, data || {})) });
+  return r.json();
+}
+
+/* ====== Навігація ====== */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.p));
+function show(p){
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.p === p));
+  document.querySelectorAll('.page').forEach(s => s.classList.toggle('active', s.id === 'page-' + p));
+  document.querySelector('.chat-input') && (document.querySelector('.chat-input').style.display = p === 'chat' ? 'flex' : 'none');
+  if (p === 'orders') loadOrders();
+  window.scrollTo(0,0);
+}
+
+/* ====== Каталог ====== */
+async function loadCatalog(){
+  try {
+    const r = await fetch(API + '?action=catalog').then(r => r.json());
+    products = r.products || [];
+  } catch(e){ products = []; }
+  byId = {}; products.forEach(p => byId[p.id] = p);
+  renderCats(); renderGrid(); updateCart();
+}
+function renderCats(){
+  const cats = ['Усі', ...new Set(products.map(p => p.category).filter(Boolean))];
+  document.getElementById('cats').innerHTML = cats.map(c =>
+    `<div class="cat ${c===curCat?'active':''}" onclick="curCat='${esc(c)}';renderCats();renderGrid()">${esc(c)}</div>`).join('');
+}
+document.getElementById('search').oninput = renderGrid;
+function renderGrid(){
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  const list = products.filter(p => (curCat==='Усі' || p.category===curCat) &&
+    (!q || (p.name+' '+p.short+' '+p.category).toLowerCase().includes(q)));
+  document.getElementById('grid').innerHTML = list.length ? list.map(cardHtml).join('')
+    : `<div class="empty" style="grid-column:1/-1">${products.length ? 'Нічого не знайдено' : 'Каталог скоро з\'явиться 🌱'}</div>`;
+}
+function photo(p){ return p.photo ? `style="background-image:url('${esc(p.photo)}')"` : ''; }
+function cardHtml(p){
+  const inCart = cart[p.id];
+  return `<div class="card" onclick="openProduct('${p.id}')">
+    <div class="ph" ${photo(p)}>${p.photo?'':'🌿'}</div>
+    <div class="b"><div class="n">${esc(p.name)}</div><div class="pr">${money(p.price)}</div>
+    <button class="add ${inCart?'in':''}" onclick="event.stopPropagation();addToCart('${p.id}')">${inCart?'✓ У кошику ('+inCart+')':'В кошик'}</button></div></div>`;
+}
+function miniHtml(p){
+  return `<div class="mini" onclick="openProduct('${p.id}')"><div class="ph" ${photo(p)}>${p.photo?'':'🌿'}</div>
+    <div class="info"><div class="n">${esc(p.name)}</div><div class="pr">${money(p.price)}</div></div>
+    <button class="add" onclick="event.stopPropagation();addToCart('${p.id}')">В кошик</button></div>`;
+}
+
+/* ====== Товар ====== */
+function openProduct(id){
+  const p = byId[id]; if (!p) return;
+  const rel = (p.related||[]).map(r => byId[r]).filter(Boolean);
+  openSheet(`<button class="close" onclick="closeSheet()">✕</button>
+    <div class="ph" ${photo(p)}>${p.photo?'':'🌿'}</div>
+    <h2>${esc(p.name)}</h2><div class="pr" style="color:var(--accent);font-weight:700;font-size:18px">${money(p.price)}</div>
+    ${p.short?`<div class="sec"><p>${esc(p.short)}</p></div>`:''}
+    ${p.composition?`<div class="sec"><b>Склад</b>${esc(p.composition)}</div>`:''}
+    ${p.usage?`<div class="sec"><b>Як приймати</b>${esc(p.usage)}</div>`:''}
+    ${p.contra?`<div class="sec"><b>Протипоказання</b>${esc(p.contra)}</div>`:''}
+    <button class="big" onclick="addToCart('${p.id}');closeSheet()">Додати в кошик</button>
+    <button class="big" style="background:var(--accent-soft);color:var(--accent)" onclick="closeSheet();show('chat');ask('Розкажіть детальніше про ${esc(p.name)}')">💬 Запитати консультанта</button>
+    ${rel.length?`<div class="sec"><b>Разом із цим часто беруть</b>${rel.map(miniHtml).join('')}</div>`:''}
+    <p class="note">Не є лікарським засобом. Перед застосуванням проконсультуйтеся з лікарем.</p>`);
+}
+
+/* ====== Кошик ====== */
+function addToCart(id){ cart[id] = (cart[id]||0) + 1; haptic(); saveCart(); renderGrid(); }
+function setQty(id, d){ cart[id] = (cart[id]||0) + d; if (cart[id] <= 0) delete cart[id]; saveCart(); renderGrid(); openCart(); }
+function saveCart(){ localStorageSet('cart', JSON.stringify(cart)); updateCart(); }
+function cartItems(){ return Object.keys(cart).filter(id => byId[id]).map(id => ({ id, qty: cart[id], p: byId[id] })); }
+function cartTotal(){ return cartItems().reduce((s,i) => s + i.p.price * i.qty, 0); }
+function updateCart(){
+  const items = cartItems(); const n = items.reduce((s,i)=>s+i.qty,0);
+  const fab = document.getElementById('cartFab');
+  fab.style.display = n ? 'block' : 'none';
+  document.getElementById('fabText').textContent = n + ' · ' + money(cartTotal());
+}
+function openCart(){
+  const items = cartItems();
+  if (!items.length){ closeSheet(); return; }
+  // Супутні товари, яких ще немає в кошику
+  const rel = [...new Set(items.flatMap(i => i.p.related||[]))].filter(id => byId[id] && !cart[id]).slice(0,3).map(id => byId[id]);
+  openSheet(`<button class="close" onclick="closeSheet()">✕</button><h2>🛒 Кошик</h2>
+    ${items.map(i => `<div class="row"><div class="n">${esc(i.p.name)}<br><small style="color:var(--hint)">${money(i.p.price)}</small></div>
+      <div class="qty"><button onclick="setQty('${i.id}',-1)">−</button>${i.qty}<button onclick="setQty('${i.id}',1)">+</button></div></div>`).join('')}
+    <div class="total"><span>Разом</span><span>${money(cartTotal())}</span></div>
+    ${rel.length?`<div class="sec"><b>Може знадобитися ще</b>${rel.map(miniHtml).join('')}</div>`:''}
+    <button class="big" onclick="checkout()">Оформити замовлення</button>`);
+}
+function checkout(){
+  const saved = JSON.parse(localStorageGet('contact') || '{}');
+  const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  openSheet(`<button class="close" onclick="openCart()">←</button><h2>Оформлення</h2>
+    <label>Ім'я та прізвище</label><input id="f_name" value="${esc(saved.name || (u ? [u.first_name,u.last_name].filter(Boolean).join(' ') : ''))}">
+    <label>Телефон</label><input id="f_phone" type="tel" placeholder="+380…" value="${esc(saved.phone||'')}">
+    <label>Місто</label><input id="f_city" value="${esc(saved.city||'')}">
+    <label>Відділення або поштомат Нової пошти</label><input id="f_np" placeholder="№" value="${esc(saved.np||'')}">
+    <label>Оплата</label><select id="f_pay"><option>Накладений платіж</option><option>Переказ на карту</option></select>
+    <label>Коментар (необов'язково)</label><textarea class="f" id="f_comment" rows="2"></textarea>
+    <div class="total"><span>До сплати</span><span>${money(cartTotal())}</span></div>
+    <button class="big" id="sendBtn" onclick="sendOrder()">Підтвердити замовлення</button>
+    <p class="note">Натискаючи кнопку, ви погоджуєтеся, що ми зв'яжемося з вами для підтвердження замовлення.</p>`);
+}
+async function sendOrder(){
+  const g = id => document.getElementById(id).value.trim();
+  const order = { name:g('f_name'), phone:g('f_phone'), city:g('f_city'), np:g('f_np'), payment:g('f_pay'), comment:g('f_comment'),
+    items: cartItems().map(i => ({ id:i.id, qty:i.qty })) };
+  if (!order.name || !order.phone || !order.city || !order.np){ alertMsg('Заповніть, будь ласка, ім\'я, телефон, місто й відділення'); return; }
+  localStorageSet('contact', JSON.stringify({ name:order.name, phone:order.phone, city:order.city, np:order.np }));
+  const btn = document.getElementById('sendBtn'); btn.disabled = true; btn.textContent = 'Надсилаємо…';
+  try {
+    const r = await api('order', { order });
+    if (!r.ok) throw new Error(r.error);
+    cart = {}; saveCart(); renderGrid();
+    openSheet(`<div class="empty" style="padding:30px 10px"><div style="font-size:54px">✅</div>
+      <h2 style="margin:10px 0">Замовлення №${r.number} прийнято!</h2>
+      <p>Сума: <b>${money(r.total)}</b><br>Ми зв'яжемося з вами найближчим часом 🌿</p>
+      <button class="big" onclick="closeSheet()">Чудово</button></div>`);
+    try { tg.HapticFeedback.notificationOccurred('success'); } catch(e){}
+  } catch(e){
+    btn.disabled = false; btn.textContent = 'Підтвердити замовлення';
+    alertMsg('Не вдалося надіслати: ' + e.message);
+  }
+}
+
+/* ====== Мої замовлення ====== */
+async function loadOrders(){
+  const box = document.getElementById('orders');
+  if (!initData){ box.innerHTML = '<div class="empty">Відкрийте магазин через Telegram, щоб побачити свої замовлення</div>'; return; }
+  try {
+    const r = await api('myOrders');
+    const list = r.orders || [];
+    box.innerHTML = list.length ? list.map(o => `<div class="order"><div class="top"><span>№${o.number}</span><span>${new Date(o.date).toLocaleDateString('uk-UA')}</span></div>
+      <div class="it">${esc(o.items)}</div><div class="ft"><b>${money(o.total)}</b><span class="status">${esc(o.status)}</span></div>
+      <button class="add" style="margin-top:8px" onclick="repeatOrder(${JSON.stringify(o.items).replace(/"/g,'&quot;')})">🔁 Повторити замовлення</button></div>`).join('')
+      : '<div class="empty">Тут з\'являться ваші замовлення.<br>Повторити курс можна буде в один дотик 🔁</div>';
+  } catch(e){ box.innerHTML = '<div class="empty">Не вдалося завантажити</div>'; }
+}
+function repeatOrder(text){
+  // Рядки виду "Назва × 2 = 300 грн"
+  String(text).split('\n').forEach(line => {
+    const m = line.match(/^(.*) × (\d+)/); if (!m) return;
+    const p = products.find(p => p.name === m[1].trim()); if (p) cart[p.id] = (cart[p.id]||0) + Number(m[2]);
+  });
+  saveCart(); renderGrid(); openCart();
+}
+
+/* ====== Консультант ====== */
+const chatBox = document.getElementById('chat');
+const inputBar = document.createElement('div');
+inputBar.className = 'chat-input';
+inputBar.innerHTML = '<textarea id="q" placeholder="Напишіть питання…"></textarea><button onclick="sendQ()">➤</button>';
+document.body.appendChild(inputBar);
+document.getElementById('q').addEventListener('keydown', e => { if (e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendQ(); } });
+
+function addMsg(text, who){
+  const d = document.createElement('div'); d.className = 'msg ' + who; d.textContent = text;
+  chatBox.appendChild(d); window.scrollTo(0, document.body.scrollHeight); return d;
+}
+function addHtml(html){
+  const d = document.createElement('div'); d.innerHTML = html; chatBox.appendChild(d);
+  window.scrollTo(0, document.body.scrollHeight);
+}
+function greet(){
+  addMsg('Вітаю! 🌿 Я консультант Магазину здоров\'я Юлії.\nЗапитайте про будь-який продукт: для чого він, як приймати, скільки коштує — і одразу оформимо замовлення.', 'bot');
+  addHtml(`<div class="chips">
+    <div class="chip" onclick="ask('Що порадите для імунітету?')">🛡 Імунітет</div>
+    <div class="chip" onclick="ask('Що є для травлення і печінки?')">🍃 Травлення</div>
+    <div class="chip" onclick="ask('Що порадите для сну і нервової системи?')">😴 Сон і нерви</div>
+    <div class="chip" onclick="ask('Які у вас є засоби догляду: паста, шампунь, гелі?')">🧴 Догляд</div>
+    <div class="chip" onclick="ask('Як зробити замовлення і скільки йде доставка?')">📦 Як замовити</div></div>`);
+}
+function ask(t){ document.getElementById('q').value = t; sendQ(); }
+async function sendQ(){
+  const el = document.getElementById('q'); const t = el.value.trim(); if (!t) return;
+  el.value = ''; addMsg(t, 'me'); chatHistory.push({ role:'user', content:t });
+  const typing = addMsg('Консультант пише…', 'bot typing');
+  try {
+    const r = await api('chat', { messages: chatHistory });
+    typing.remove();
+    if (!r.ok) throw new Error(r.error);
+    addMsg(r.text, 'bot'); chatHistory.push({ role:'assistant', content:r.text });
+    (r.products||[]).map(id => byId[id]).filter(Boolean).forEach(p => addHtml(miniHtml(p)));
+  } catch(e){
+    typing.remove();
+    addMsg('Вибачте, зараз не вдалося відповісти. Спробуйте ще раз або напишіть Юлії напряму.', 'bot');
+  }
+}
+
+/* ====== Різне ====== */
+function openSheet(html){ const s = document.getElementById('sheet'); s.innerHTML = html; document.getElementById('sheetBg').style.display='block'; requestAnimationFrame(()=>s.classList.add('open')); }
+function closeSheet(){ document.getElementById('sheet').classList.remove('open'); document.getElementById('sheetBg').style.display='none'; }
+function alertMsg(t){ tg && tg.showAlert ? tg.showAlert(t) : alert(t); }
+function openLink(u){ tg && tg.openTelegramLink && u.startsWith('https://t.me/') ? tg.openTelegramLink(u) : window.open(u, '_blank'); }
+function askPartner(){ show('chat'); ask('Хочу дізнатися, як стати партнером Примафлора і купувати зі знижкою'); }
+
+greet();
+loadCatalog();
+</script>
+</body>
+</html>
