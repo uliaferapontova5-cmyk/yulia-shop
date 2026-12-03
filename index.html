@@ -196,11 +196,11 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-wei
       <div class="ava" id="ava">Ю</div>
       <div><div class="brand">Магазин здоров'я Юлії</div><div class="sub">Українські трав'яні продукти Примафлора</div></div>
     </div>
-    <form class="ask" id="askForm"><input id="askIn" placeholder="Що вас турбує? Напишіть своїми словами" autocomplete="off"><button>Запитати</button></form>
-    <div class="hint">Консультант відповідає за хвилину і одразу покаже, що підійде</div>
+    <form class="ask" id="askForm"><input id="askIn" placeholder="Що вас турбує?" autocomplete="off"><button>Підібрати</button></form>
+    <div class="hint">Підберемо продукт, покажемо ціну — і замовлення в один дотик</div>
   </div>
   <div class="wrap" id="homeBody">
-    <div class="sec-t"><h2>Популярні запити</h2></div>
+    <div class="sec-t"><h2>Що замовляють найчастіше</h2></div>
     <div class="topics" id="topics"></div>
     <div class="sec-t"><h2>Програма місяця</h2></div>
     <div id="prog"></div>
@@ -220,7 +220,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-wei
 
 <!-- 3. Замовлення -->
 <section class="page" id="p-ord"><div class="wrap">
-  <div class="sec-t"><h2>Мої замовлення</h2></div>
+  <div class="sec-t"><h2>Мої покупки</h2></div>
   <div id="orders"><div class="empty">Завантаження…</div></div>
 </div></section>
 
@@ -241,10 +241,10 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-wei
 <div class="bar" id="bar"><textarea id="q" placeholder="Напишіть питання…"></textarea><button onclick="sendQ()" aria-label="Надіслати"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button></div>
 
 <nav>
-  <button class="on" data-p="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>Порада</button>
+  <button class="on" data-p="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>Замовити</button>
   <button data-p="cat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21c-5-3-8-7-8-12a8 8 0 0 1 8-6 8 8 0 0 1 8 6c0 5-3 9-8 12z"/><path d="M12 21V9"/></svg>Каталог</button>
   <button data-p="cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8h14l-1.5 12h-11z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Кошик<span class="badge" id="badge"></span></button>
-  <button data-p="ord"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2"/><path d="M20 4v5h-5M4 20v-5h5"/></svg>Повторити</button>
+  <button data-p="ord"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2"/><path d="M20 4v5h-5M4 20v-5h5"/></svg>Покупки</button>
   <button data-p="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5" stroke-linecap="round"/></svg>Корисне</button>
 </nav>
 
@@ -253,15 +253,16 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-wei
 
 <script>
 {
+window.MONO = 'https://send.monobank.ua/2n5LTUe5z8';
 const API = 'https://script.google.com/macros/s/AKfycbxDEPWAah8_HsV5CzsvPT9UKjnl91Rfrz8IIErWP7A7qq5ZWTJiBQR0SJrxgy3Ahr4o6Q/exec';
 const AVATAR = ''; // посилання на фото Юлії (квадратне, від 300×300)
 const POPULAR = ['shypshyny-ekstrakt','propolisu-ekstrakt','prymaflor-plyus','brokoli-ekstrakt','artyshoku-ekstrakt','valeriany-ekstrakt'];
 const TOPICS = [
-  ['Імунітет','Що порадите для підтримки імунітету?','<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>'],
-  ['Травлення','Що є для травлення і печінки?','<path d="M7 4c6 0 10 3 10 8s-4 8-8 8-5-3-3-5 6-1 6-4-5-4-5-7z"/>'],
-  ['Сон і нерви','Що порадите для сну і нервової системи?','<path d="M19 15A8 8 0 0 1 9 5a8 8 0 1 0 10 10z"/>'],
-  ['Суглоби','Що є для суглобів і хребта?','<path d="M8 3v6M16 15v6M6 9h4l4 6h4"/><circle cx="8" cy="11" r="2"/><circle cx="16" cy="13" r="2"/>'],
-  ['Серце й судини','Що порадите для серця і судин?','<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>'],
+  ['Імунітет','Що замовити для імунітету?','<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>'],
+  ['Травлення','Що замовити для травлення і печінки?','<path d="M7 4c6 0 10 3 10 8s-4 8-8 8-5-3-3-5 6-1 6-4-5-4-5-7z"/>'],
+  ['Сон і нерви','Що замовити для сну і нервів?','<path d="M19 15A8 8 0 0 1 9 5a8 8 0 1 0 10 10z"/>'],
+  ['Суглоби','Що замовити для суглобів і хребта?','<path d="M8 3v6M16 15v6M6 9h4l4 6h4"/><circle cx="8" cy="11" r="2"/><circle cx="16" cy="13" r="2"/>'],
+  ['Серце й судини','Що замовити для серця і судин?','<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>'],
   ['Догляд','Які у вас є засоби догляду: паста, шампунь, креми?','<path d="M9 3h6v4H9zM8 7h8l1 14H7z"/>']
 ];
 const DEMO = [
@@ -531,7 +532,7 @@ function openProduct(id){
     ${p.contra?`<div class="blk"><b>Протипоказання</b>${esc(p.contra)}</div>`:''}
     <div id="fullDesc">${fullCache[p.id] ? fullHtml(fullCache[p.id]) : (demo ? '' : '<div class="blk" style="color:var(--muted)">Завантажуємо повний опис…</div>')}</div>
     <button class="big" onclick="addToCart('${esc(p.id)}');goBack()">Додати в кошик</button>
-    <button class="big alt" onclick="closeSheet();ask('Розкажіть детальніше про ${esc(p.name).replace(/'/g,'')}')">Запитати консультанта</button>
+    <button class="big alt" onclick="closeSheet();ask('Розкажіть детальніше про ${esc(p.name).replace(/'/g,'')}')">Запитати про цей продукт</button>
     ${rel.length?`<div class="sec-t"><h2>Разом часто беруть</h2></div>${rel.map(miniHtml).join('')}`:''}
     <p class="note">Не є лікарським засобом. Перед застосуванням порадьтеся з лікарем.</p>`);
 }
@@ -568,11 +569,11 @@ function checkout(){
     <label>Місто</label><input class="f" id="f_city" value="${esc(s.city||'')}">
     <label>Відділення або поштомат Нової пошти</label><input class="f" id="f_np" inputmode="numeric" value="${esc(s.np||'')}">
     <label>Номер картки клієнта Примафлори <span style="font-weight:400">(якщо є)</span></label><input class="f" id="f_code" inputmode="numeric" placeholder="Для знижки за вашою карткою" value="${esc(s.code||'')}">
-    <label>Оплата</label><select class="f" id="f_pay"><option>Накладений платіж</option><option>Переказ на карту</option></select>
+    <label>Оплата</label><select class="f" id="f_pay"><option>Оплата на картку (monobank)</option><option>Накладений платіж</option></select>
     <label>Коментар</label><textarea class="f" id="f_comment" rows="2" placeholder="Необов'язково"></textarea>
     <div class="total"><span>До сплати</span><span>${money(cartTotal())}</span></div>
     <button class="big" id="sendBtn" onclick="sendOrder()">Підтвердити замовлення</button>
-    <p class="note">Ми зв'яжемося з вами для підтвердження замовлення.</p>`);
+    <p class="note">Оплата на картку monobank — після підтвердження відкриється посилання для оплати. Накладений платіж — оплата на пошті.</p>`);
 }
 window.checkout = checkout;
 async function sendOrder(){
@@ -585,7 +586,7 @@ async function sendOrder(){
     if (demo) throw new Error('у прев\'ю замовлення не надсилаються');
     const r = await api('order', { order }); if (!r.ok) throw new Error(r.error);
     cart = {}; saveCart(); renderGrid();
-    openSheet(`<div class="empty"><div style="font-size:54px">✅</div><h2 style="margin:10px 0">Замовлення №${r.number} прийнято</h2><p>Сума: <b>${money(r.total)}</b>. Ми зв'яжемося з вами найближчим часом.</p><button class="big" onclick="closeSheet()">Чудово</button></div>`, 'reset');
+    openSheet(`<div class="empty"><div style="font-size:54px">✅</div><h2 style="margin:10px 0">Замовлення №${r.number} прийнято</h2><p>Сума: <b>${money(r.total)}</b>.</p>${/картк/.test(order.payment)?`<p>Оплатіть, будь ласка, на картку Юлії — у призначенні вкажіть «Замовлення №${r.number}». Після оплати ми одразу відправимо посилку.</p><button class="big" onclick="openLink(MONO)">Оплатити ${money(r.total)} на картку</button><button class="big alt" onclick="closeSheet()">Оплачу пізніше</button>`:`<p>Ми зв'яжемося з вами для підтвердження і відправимо посилку.</p><button class="big" onclick="closeSheet()">Чудово</button>`}</div>`, 'reset');
     try{ tg.HapticFeedback.notificationOccurred('success'); }catch(e){}
   } catch(e){ btn.disabled = false; btn.textContent = 'Підтвердити замовлення'; alertMsg('Не вдалося надіслати: ' + e.message); }
 }
@@ -614,7 +615,7 @@ function startChat(){
   if (!chat.hidden) return;
   if (chat.children.length){ chat.hidden = false; $('homeBody').hidden = true; $('bar').style.display = 'flex'; syncBack(); return; }
   chat.hidden = false; $('homeBody').hidden = true; $('bar').style.display = 'flex'; syncBack();
-  addMsg('Вітаю! Я консультант Магазину здоров\'я Юлії. Розкажіть, що вас турбує, і я підкажу, що підійде, скільки коштує і як приймати.', 'bot');
+  addMsg('Вітаю! Напишіть, що вас турбує або що шукаєте, — я підберу продукти Примафлори, покажу ціни, і ви одразу зможете додати їх у кошик.', 'bot');
 }
 function closeChat(){ chat.hidden = true; $('homeBody').hidden = false; $('bar').style.display = 'none'; scrollTo(0,0); syncBack(); }
 function addMsg(text, cls){ const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text; chat.appendChild(d); scrollTo(0, document.body.scrollHeight); return d; }
@@ -662,7 +663,7 @@ const sheetOpen = () => $('sheet').classList.contains('open');
 
 /* Єдина логіка «Назад» */
 let curPage = 'home';
-const TITLES = { cat:'Каталог', ord:'Мої замовлення', info:'Корисне', chat:'Консультант' };
+const TITLES = { cat:'Каталог', ord:'Мої покупки', info:'Корисне', chat:'Консультант' };
 function canBack(){ return sheetOpen() || (curPage === 'home' && !$('chat').hidden) || curPage !== 'home'; }
 function goBack(){
   haptic();
@@ -683,7 +684,7 @@ try { if (tg) tg.BackButton.onClick(goBack); } catch(e){}
 document.addEventListener('keydown', e => { if (e.key === 'Escape') goBack(); });
 window.closeSheet = closeSheet;
 function alertMsg(t){ try{ if (tg) return tg.showAlert(t); }catch(e){} const d = document.createElement('div'); d.className='blk'; d.style.borderColor='#E53935'; d.textContent=t; ($('sendBtn')||document.body).before(d); }
-window.openLink = u => { try{ if (tg && u.startsWith('https://t.me/')) return tg.openTelegramLink(u); }catch(e){} location.href = u; };
+window.openLink = u => { try{ if (tg && u.startsWith('https://t.me/')) return tg.openTelegramLink(u); if (tg) return tg.openLink(u); }catch(e){} window.open(u, '_blank'); };
 window.askPartner = () => ask('Хочу дізнатися, як стати партнером Примафлора і купувати зі знижкою');
 
 loadCatalog(); syncBack();
