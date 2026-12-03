@@ -23,6 +23,7 @@
 body{font:15px/1.5 Inter,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:84px;overflow-x:clip}
 h1,h2,h3,.price,.brand{font-family:Manrope,Inter,sans-serif}
 button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+[hidden]{display:none!important}
 
 /* Шапка */
 .hero{position:relative;background:var(--forest);color:#fff;padding:22px 18px 26px;border-radius:0 0 28px 28px;overflow:hidden}
@@ -125,11 +126,19 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-wei
 .info p{font-size:14px;color:var(--muted)}
 .info.green{background:var(--forest);color:#fff;border:0}.info.green p{color:rgba(255,255,255,.8)}
 .info.green .big{background:var(--honey);color:#2B1D05}
+.topbar{position:sticky;top:0;z-index:9;display:none;align-items:center;gap:6px;background:var(--bg);padding:10px 12px;border-bottom:1px solid var(--line)}
+.topbar.on{display:flex}
+.topbar button{display:flex;align-items:center;gap:6px;font:700 15px Manrope;color:var(--forest);padding:6px 10px 6px 4px;border-radius:12px;min-height:40px}
+:root.dark .topbar button{color:var(--honey)}
+.topbar .tt{flex:1;text-align:center;font:700 15px Manrope;margin-right:70px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shead{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;background:var(--bg);padding:6px 10px 8px}
+.shead button{width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink)}
 .demo{font-size:11.5px;color:var(--muted);text-align:center;padding:6px}
 @media (prefers-reduced-motion:reduce){.sheet{transition:none}}
 </style>
 </head>
 <body>
+<div class="topbar" id="topbar"><button id="backBtn" aria-label="Назад"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Назад</button><div class="tt" id="topTitle"></div></div>
 
 <!-- 1. Головна / Консультант -->
 <section class="page on" id="p-home">
@@ -245,11 +254,13 @@ async function api(action, data){
 /* Навігація */
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => b.dataset.p === 'cart' ? openCart() : show(b.dataset.p));
 function show(p){
+  curPage = p; if (sheetOpen()) closeSheet();
+  if (p !== 'home') { /* чат лишається збереженим */ }
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
   document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.id === 'p-' + p));
   $('bar').style.display = (p === 'home' && !$('chat').hidden) ? 'flex' : 'none';
   if (p === 'ord') loadOrders();
-  scrollTo(0,0);
+  scrollTo(0,0); syncBack();
 }
 window.show = show;
 
@@ -300,33 +311,35 @@ function renderGrid(){
 function openProduct(id){
   const p = byId[id]; if (!p) return;
   const rel = (p.related||[]).map(r => byId[r]).filter(Boolean);
-  openSheet(`<div class="ph">${pic(p)}</div><h2>${esc(p.name)}</h2>
+  openSheet(() => `<div class="ph">${pic(p)}</div><h2>${esc(p.name)}</h2>
     <div class="total" style="margin-top:6px"><span class="price" style="font-size:22px">${money(p.price)}</span></div>
     ${p.short?`<div class="blk">${esc(String(p.short).split('\n')[0])}</div>`:''}
     ${p.composition?`<div class="blk"><b>Склад</b>${esc(p.composition)}</div>`:''}
     ${p.usage?`<div class="blk"><b>Як приймати</b>${esc(p.usage)}</div>`:''}
     ${p.contra?`<div class="blk"><b>Протипоказання</b>${esc(p.contra)}</div>`:''}
-    <button class="big" onclick="addToCart('${esc(p.id)}');closeSheet()">Додати в кошик</button>
+    <button class="big" onclick="addToCart('${esc(p.id)}');goBack()">Додати в кошик</button>
     <button class="big alt" onclick="closeSheet();ask('Розкажіть детальніше про ${esc(p.name).replace(/'/g,'')}')">Запитати консультанта</button>
     ${rel.length?`<div class="sec-t"><h2>Разом часто беруть</h2></div>${rel.map(miniHtml).join('')}`:''}
     <p class="note">Не є лікарським засобом. Перед застосуванням порадьтеся з лікарем.</p>`);
 }
+window.openProduct = openProduct;
 
 /* Кошик */
 function addToCart(id){ cart[id] = (cart[id]||0) + 1; haptic(); saveCart(); renderGrid(); refreshMinis(); }
 window.addToCart = addToCart;
 function refreshMinis(){ document.querySelectorAll('.mini [data-add]').forEach(b => { const n = cart[b.dataset.add]; b.classList.toggle('in', !!n); b.textContent = n ? '×'+n : '+'; }); }
-function setQty(id, d){ cart[id] = (cart[id]||0) + d; if (cart[id] <= 0) delete cart[id]; saveCart(); renderGrid(); openCart(); }
+function setQty(id, d){ cart[id] = (cart[id]||0) + d; if (cart[id] <= 0) delete cart[id]; saveCart(); renderGrid(); if (sheetOpen()) { renderSheet(); syncBack(); } }
 window.setQty = setQty;
 function saveCart(){ ls.set('cart', JSON.stringify(cart)); updateCart(); }
 const cartItems = () => Object.keys(cart).filter(id => byId[id]).map(id => ({ id, qty: cart[id], p: byId[id] }));
 const cartTotal = () => cartItems().reduce((s,i) => s + i.p.price * i.qty, 0);
 function updateCart(){ const n = cartItems().reduce((s,i)=>s+i.qty,0); $('badge').textContent = n || ''; }
-function openCart(){
+function openCart(){ openSheet(cartHtml); }
+function cartHtml(){
   const items = cartItems();
-  if (!items.length){ openSheet('<div class="empty"><div style="font-size:44px">🛒</div><h2 style="margin:8px 0">Кошик порожній</h2><p>Запитайте консультанта або загляньте в каталог.</p><button class="big" onclick="closeSheet();show(\'cat\')">До каталогу</button></div>'); return; }
+  if (!items.length){ return ('<div class="empty"><div style="font-size:44px">🛒</div><h2 style="margin:8px 0">Кошик порожній</h2><p>Запитайте консультанта або загляньте в каталог.</p><button class="big" onclick="closeSheet();show(\'cat\')">До каталогу</button></div>'); }
   const rel = [...new Set(items.flatMap(i => i.p.related||[]))].filter(id => byId[id] && !cart[id]).slice(0,3).map(id => byId[id]);
-  openSheet(`<h2>Кошик</h2>${items.map(i => `<div class="line"><div class="n">${esc(i.p.name)}<br><small style="color:var(--muted);font-weight:500">${money(i.p.price)}</small></div>
+  return (`<h2>Кошик</h2>${items.map(i => `<div class="line"><div class="n">${esc(i.p.name)}<br><small style="color:var(--muted);font-weight:500">${money(i.p.price)}</small></div>
     <div class="qty"><button onclick="setQty('${esc(i.id)}',-1)">−</button>${i.qty}<button onclick="setQty('${esc(i.id)}',1)">+</button></div></div>`).join('')}
     <div class="total"><span>Разом</span><span>${money(cartTotal())}</span></div>
     ${rel.length?`<div class="sec-t"><h2>Може знадобитися ще</h2></div>${rel.map(miniHtml).join('')}`:''}
@@ -336,7 +349,7 @@ window.openCart = openCart;
 function checkout(){
   let s = {}; try{ s = JSON.parse(ls.get('contact') || '{}') || {}; }catch(e){}
   const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-  openSheet(`<h2>Оформлення</h2>
+  openSheet(() => `<h2>Оформлення</h2>
     <label>Ім'я та прізвище</label><input class="f" id="f_name" value="${esc(s.name || (u ? [u.first_name,u.last_name].filter(Boolean).join(' ') : ''))}">
     <label>Телефон</label><input class="f" id="f_phone" type="tel" placeholder="+380" value="${esc(s.phone||'')}">
     <label>Місто</label><input class="f" id="f_city" value="${esc(s.city||'')}">
@@ -358,7 +371,7 @@ async function sendOrder(){
     if (demo) throw new Error('у прев\'ю замовлення не надсилаються');
     const r = await api('order', { order }); if (!r.ok) throw new Error(r.error);
     cart = {}; saveCart(); renderGrid();
-    openSheet(`<div class="empty"><div style="font-size:54px">✅</div><h2 style="margin:10px 0">Замовлення №${r.number} прийнято</h2><p>Сума: <b>${money(r.total)}</b>. Ми зв'яжемося з вами найближчим часом.</p><button class="big" onclick="closeSheet()">Чудово</button></div>`);
+    openSheet(`<div class="empty"><div style="font-size:54px">✅</div><h2 style="margin:10px 0">Замовлення №${r.number} прийнято</h2><p>Сума: <b>${money(r.total)}</b>. Ми зв'яжемося з вами найближчим часом.</p><button class="big" onclick="closeSheet()">Чудово</button></div>`, 'reset');
     try{ tg.HapticFeedback.notificationOccurred('success'); }catch(e){}
   } catch(e){ btn.disabled = false; btn.textContent = 'Підтвердити замовлення'; alertMsg('Не вдалося надіслати: ' + e.message); }
 }
@@ -385,9 +398,11 @@ function repeatOrder(text){
 const chat = $('chat');
 function startChat(){
   if (!chat.hidden) return;
-  chat.hidden = false; $('homeBody').hidden = true; $('bar').style.display = 'flex';
+  if (chat.children.length){ chat.hidden = false; $('homeBody').hidden = true; $('bar').style.display = 'flex'; syncBack(); return; }
+  chat.hidden = false; $('homeBody').hidden = true; $('bar').style.display = 'flex'; syncBack();
   addMsg('Вітаю! Я консультант Магазину здоров\'я Юлії. Розкажіть, що вас турбує, і я підкажу, що підійде, скільки коштує і як приймати.', 'bot');
 }
+function closeChat(){ chat.hidden = true; $('homeBody').hidden = false; $('bar').style.display = 'none'; scrollTo(0,0); syncBack(); }
 function addMsg(text, cls){ const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text; chat.appendChild(d); scrollTo(0, document.body.scrollHeight); return d; }
 function addHtml(html){ const d = document.createElement('div'); d.innerHTML = html; chat.appendChild(d); scrollTo(0, document.body.scrollHeight); }
 function ask(t){ show('home'); startChat(); $('q').value = t; sendQ(); }
@@ -409,14 +424,49 @@ async function sendQ(){
 window.sendQ = sendQ;
 
 /* Різне */
-function openSheet(html){ const s = $('sheet'); s.innerHTML = '<div class="grab"></div><div class="sh">' + html + '</div>'; s.scrollTop = 0; $('dim').style.display='block'; requestAnimationFrame(() => s.classList.add('open')); }
-function closeSheet(){ $('sheet').classList.remove('open'); $('dim').style.display='none'; }
+/* Висувна панель з історією: кожен крок можна повернути стрілкою */
+let sheetCur = null, sheetHist = [];
+const ARROW = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+const CROSS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function renderSheet(){ const s = $('sheet'); s.innerHTML = '<div class="grab"></div><div class="shead"><button onclick="goBack()" aria-label="Назад">' + ARROW + '</button><button onclick="closeSheet()" aria-label="Закрити">' + CROSS + '</button></div><div class="sh">' + sheetCur() + '</div>'; }
+function openSheet(render, mode){
+  if (typeof render === 'string'){ const h = render; render = () => h; }
+  const isOpen = $('sheet').classList.contains('open');
+  if (mode === 'replace' || !isOpen) { if (!isOpen) sheetHist = []; }
+  else if (mode === 'reset') sheetHist = [];
+  else if (sheetCur) sheetHist.push(sheetCur);
+  sheetCur = render; renderSheet(); $('sheet').scrollTop = 0; $('dim').style.display='block'; requestAnimationFrame(() => $('sheet').classList.add('open')); syncBack();
+}
+function closeSheet(){ $('sheet').classList.remove('open'); $('dim').style.display='none'; sheetCur = null; sheetHist = []; syncBack(); }
+const sheetOpen = () => $('sheet').classList.contains('open');
+
+/* Єдина логіка «Назад» */
+let curPage = 'home';
+const TITLES = { cat:'Каталог', ord:'Мої замовлення', info:'Корисне', chat:'Консультант' };
+function canBack(){ return sheetOpen() || (curPage === 'home' && !$('chat').hidden) || curPage !== 'home'; }
+function goBack(){
+  haptic();
+  if (sheetOpen()){ if (sheetHist.length){ sheetCur = sheetHist.pop(); renderSheet(); $('sheet').scrollTop = 0; syncBack(); } else closeSheet(); return; }
+  if (curPage === 'home' && !$('chat').hidden){ closeChat(); return; }
+  if (curPage !== 'home'){ show('home'); return; }
+}
+window.goBack = goBack;
+function syncBack(){
+  const chatOn = curPage === 'home' && !$('chat').hidden;
+  const pageBack = curPage !== 'home' || chatOn;
+  $('topbar').classList.toggle('on', pageBack);
+  $('topTitle').textContent = chatOn ? TITLES.chat : (TITLES[curPage] || '');
+  try { if (tg){ canBack() ? tg.BackButton.show() : tg.BackButton.hide(); } } catch(e){}
+}
+$('backBtn').onclick = goBack;
+try { if (tg) tg.BackButton.onClick(goBack); } catch(e){}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') goBack(); });
 window.closeSheet = closeSheet;
 function alertMsg(t){ try{ if (tg) return tg.showAlert(t); }catch(e){} const d = document.createElement('div'); d.className='blk'; d.style.borderColor='#E53935'; d.textContent=t; ($('sendBtn')||document.body).before(d); }
 window.openLink = u => { try{ if (tg && u.startsWith('https://t.me/')) return tg.openTelegramLink(u); }catch(e){} location.href = u; };
 window.askPartner = () => ask('Хочу дізнатися, як стати партнером Примафлора і купувати зі знижкою');
 
-loadCatalog();
+loadCatalog(); syncBack();
 }
 </script>
 </body>
