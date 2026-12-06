@@ -583,7 +583,7 @@ function checkout(){
   const ukr = s.delivery === 'ukr';
   openSheet(() => `<h2>Оформлення</h2>
     <label>Ім'я та прізвище</label><input class="f" id="f_name" value="${esc(s.name || (u ? [u.first_name,u.last_name].filter(Boolean).join(' ') : ''))}">
-    <label>Телефон</label><input class="f" id="f_phone" type="tel" placeholder="+380" value="${esc(s.phone||'')}">
+    <label>Телефон</label><input class="f" id="f_phone" type="tel" placeholder="+380" value="${esc(s.phone||'')}" onchange="loadQuote()">
     <label>Доставка</label><select class="f" id="f_deliv" onchange="delivChanged()"><option value="np"${ukr?'':' selected'}>Нова пошта</option><option value="ukr"${ukr?' selected':''}>Укрпошта</option></select>
     <label>Місто</label><input class="f" id="f_city" value="${esc(s.city||'')}">
     <label id="l_np">${ukr ? 'Індекс і адреса (вулиця, будинок, квартира)' : 'Відділення або поштомат Нової пошти'}</label><input class="f" id="f_np" ${ukr?'':'inputmode="numeric"'} value="${esc(s.np||'')}">
@@ -605,7 +605,7 @@ async function loadQuote(){
   quoteData = null;
   if (!initData || demo) { renderQuote(); return; }
   try {
-    const r = await api('quote', { items: cartItems().map(i => ({ id:i.id, qty:i.qty })) });
+    const r = await api('quote', { items: cartItems().map(i => ({ id:i.id, qty:i.qty })), phone: ($('f_phone') && $('f_phone').value) || '', name: ($('f_name') && $('f_name').value) || '' });
     if (seq !== quoteSeq) return;
     if (r.ok) quoteData = r;
   } catch(e){}
@@ -623,10 +623,11 @@ function quoteHtml(){
     </div>
     <div class="total"><span>Разом зі знижкою</span><span>${money(q.total)}</span></div>
     ${pre ? `<div class="total" style="font-size:15px"><span>Зараз сплатити</span><span>${money(q.prepay)}</span></div><p class="note" style="margin-top:0">Решту ${money(q.total - q.prepay)} — при отриманні на пошті.</p>` : ''}
-    ${q.linked ? `<p class="note">💚 Знижка за вашою карткою ${esc(q.num)} врахована.</p>` : `<button class="big alt" id="shareBtn" onclick="sharePhone()">📱 Поділитися номером — підтягнемо вашу знижку</button><p class="note" style="margin-top:6px">Купуєте у Юлії з карткою? Поділіться номером, і знижка за карткою врахується автоматично.</p>`}
+    ${q.linked ? `<p class="note">💚 Знижка за вашою карткою клієнта врахована.</p>` : `<p class="note">Купуєте у Юлії з карткою? Вкажіть вище номер телефону, на який оформлена картка, — знижка підтягнеться автоматично.</p>`}
     <div id="surnameBox"></div>`;
 }
 window.renderQuote = renderQuote;
+window.loadQuote = loadQuote;
 window.sharePhone = () => {
   if (!tg || !tg.requestContact) { alertMsg('Оновіть, будь ласка, Telegram — або натисніть у чаті з ботом кнопку «Поділитися номером».'); return; }
   tg.requestContact(async (shared, resp) => {
