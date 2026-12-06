@@ -580,6 +580,8 @@ function cartHtml(){
 }
 window.openCart = openCart;
 let quoteData = null, quoteSeq = 0;
+window.REG = { on: false, birth: '' };
+window.regToggle = on => { REG.on = on; renderQuote(); };
 function checkout(){
   let s = {}; try{ s = JSON.parse(ls.get('contact') || '{}') || {}; }catch(e){}
   const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
@@ -619,14 +621,15 @@ function quoteHtml(){
   const q = quoteData;
   if (!q) return `<div class="total"><span>Разом</span><span>${money(cartTotal())}</span></div><p class="note">${initData && !demo ? 'Рахуємо вашу знижку…' : 'Знижку (від 10%) порахуємо при підтвердженні.'}</p>`;
   const pre = $('f_pay') && $('f_pay').value === 'prepay' && q.total > q.prepay;
+  const withReg = !q.linked && REG.on, tot = q.total + (withReg ? 25 : 0);
   return `<div class="blk">
       <div style="display:flex;justify-content:space-between"><span>Без знижки</span><span style="text-decoration:line-through;color:var(--muted)">${money(q.full)}</span></div>
       <div style="display:flex;justify-content:space-between;margin-top:4px;color:var(--leaf);font-weight:700"><span>Знижка ${q.discount}%</span><span>−${money(q.full - q.total)}</span></div>
       <div class="note" style="margin-top:4px">${esc(q.reason)}${q.next ? ` · ще ${q.next.points} балів — і знижка ${q.next.pct}%` : ''}</div>
     </div>
-    <div class="total"><span>Разом зі знижкою</span><span>${money(q.total)}</span></div>
-    ${pre ? `<div class="total" style="font-size:15px"><span>Зараз сплатити</span><span>${money(q.prepay)}</span></div><p class="note" style="margin-top:0">Решту ${money(q.total - q.prepay)} — при отриманні на пошті.</p>` : ''}
-    ${q.linked ? `<p class="note">💚 Знижка за вашою карткою клієнта врахована.</p>` : `<p class="note">Купуєте у Юлії з карткою? Вкажіть вище номер телефону, на який оформлена картка, — знижка підтягнеться автоматично.</p>`}
+    <div class="total"><span>Разом зі знижкою</span><span>${money(tot)}</span></div>${withReg ? '<p class="note" style="margin-top:0">з них 25 грн — реєстраційна анкета</p>' : ''}
+    ${pre ? `<div class="total" style="font-size:15px"><span>Зараз сплатити</span><span>${money(q.prepay)}</span></div><p class="note" style="margin-top:0">Решту ${money(tot - q.prepay)} — при отриманні на пошті.</p>` : ''}
+    ${q.linked ? `<p class="note">💚 Знижка за вашою карткою клієнта врахована.</p>` : `<p class="note">Купуєте у Юлії з карткою? Вкажіть вище номер телефону, на який оформлена картка, — знижка підтягнеться автоматично.</p><div class="blk"><label style="display:flex;gap:10px;align-items:flex-start;margin:0;color:var(--ink);font-size:14px;font-weight:500"><input type="checkbox" id="f_reg" ${REG.on ? 'checked' : ''} onchange="regToggle(this.checked)" style="width:22px;height:22px;flex:none;margin-top:1px"><span><b style="display:inline;color:var(--ink);font-size:14px">🌿 Зареєструйте мене клієнтом Юлії</b><br>Бали з цього замовлення підуть на вашу картку, а знижка зростатиме: від 700 балів — 20%, від 4000 — 30%, і залишиться з вами. Анкета — 25 грн.</span></label>${REG.on ? `<label>Дата народження (для анкети)</label><input class="f" id="f_birth" type="date" min="1920-01-01" max="2010-12-31" value="${esc(REG.birth)}" onchange="REG.birth=this.value"><p class="note" style="margin-top:4px">У полі «Ім'я та прізвище» вкажіть прізвище та ім'я, як у паспорті.</p>` : ''}</div>`}
     <div id="surnameBox"></div>`;
 }
 window.renderQuote = renderQuote;
@@ -664,6 +667,11 @@ async function sendOrder(){
   const g = id => $(id).value.trim();
   const order = { name:g('f_name'), phone:g('f_phone'), delivery:g('f_deliv'), city:g('f_city'), np:g('f_np'), payment: g('f_pay') === 'prepay' ? 'Передоплата 200 грн' : 'Повна оплата', comment:g('f_comment'), items: cartItems().map(i => ({ id:i.id, qty:i.qty })) };
   if (!order.name || !order.phone || !order.city || !order.np){ alertMsg(order.delivery === 'ukr' ? 'Заповніть, будь ласка, ім\'я, телефон, місто, індекс і адресу' : 'Заповніть, будь ласка, ім\'я, телефон, місто й відділення'); return; }
+  if (REG.on && !(quoteData && quoteData.linked)) {
+    order.register = true; order.birth = REG.birth || ($('f_birth') && $('f_birth').value) || '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(order.birth)){ alertMsg('Вкажіть, будь ласка, дату народження для анкети'); return; }
+    if (order.name.split(/\s+/).length < 2){ alertMsg('Для анкети вкажіть прізвище та ім\'я'); return; }
+  }
   ls.set('contact', JSON.stringify({ name:order.name, phone:order.phone, delivery:order.delivery, city:order.city, np:order.np, pay:g('f_pay') }));
   const btn = $('sendBtn'); btn.disabled = true; btn.textContent = 'Надсилаємо…';
   try {
