@@ -489,17 +489,20 @@ window.addProgram = (m, lvName) => {
 window.openPromo = () => openSheet(() => `<h2>Знижка до 40% на всю продукцію</h2>
   <p class="note" style="font-size:14px;color:var(--ink)">У Примафлори накопичувальна система: 1 бал = 1 грн покупок. Що більше купуєте ви (і ті, кого запросили), то більша знижка.</p>
   <div class="tiers"><div><b>10%</b>одразу після реєстрації</div><div><b>20%</b>від 700 балів</div><div><b>30%</b>від 4 000 балів</div><div><b>40%</b>4 000 балів за місяць</div></div>
-  <div class="blk"><b>Як отримати</b>Залиште ім'я та телефон — Юлія зареєструє вас у своїй команді, видасть номер картки клієнта й допоможе з першим замовленням. Анкета — 25 грн.</div>
-  <label>Ім'я</label><input class="f" id="l_name" autocomplete="name">
+  <div class="blk"><b>Як отримати</b>Залиште дані для анкети — Юлія зареєструє вас у своїй команді, видасть номер картки клієнта й допоможе з першим замовленням. Анкета — 25 грн.</div>
+  <label>Прізвище та ім'я</label><input class="f" id="l_name" autocomplete="name" placeholder="Як у паспорті">
   <label>Телефон</label><input class="f" id="l_phone" type="tel" placeholder="+380" autocomplete="tel">
+  <label>Дата народження</label><input class="f" id="l_birth" type="date" min="1920-01-01" max="2010-12-31">
+  <p class="note" style="margin-top:4px">Дата народження потрібна для реєстраційної анкети Примафлори.</p>
   <button class="big" id="leadBtn" onclick="sendLead()">Хочу знижку</button>
   <p class="note">Умови — за маркетинг-планом Примафлори (знижку 30% потрібно підтверджувати хоча б однією покупкою на рік). Натискаючи кнопку, ви погоджуєтеся, що Юлія вам зателефонує.</p>`);
 window.sendLead = async () => {
-  const name = $('l_name').value.trim(), phone = $('l_phone').value.trim();
-  if (!name || phone.replace(/\D/g,'').length < 9){ alertMsg('Вкажіть, будь ласка, ім\'я і телефон'); return; }
+  const name = $('l_name').value.trim(), phone = $('l_phone').value.trim(), birth = $('l_birth').value;
+  if (name.split(/\s+/).length < 2 || phone.replace(/\D/g,'').length < 9){ alertMsg('Вкажіть, будь ласка, прізвище та ім\'я і телефон'); return; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(birth)){ alertMsg('Вкажіть, будь ласка, дату народження'); return; }
   const b = $('leadBtn'); b.disabled = true; b.textContent = 'Надсилаємо…';
   try {
-    if (!demo){ const r = await api('lead', { lead: { name, phone } }); if (!r.ok) throw new Error(r.error); }
+    if (!demo){ const r = await api('lead', { lead: { name, phone, birth } }); if (!r.ok) throw new Error(r.error); }
     openSheet(`<div class="empty"><div style="font-size:54px">🌿</div><h2 style="margin:10px 0">Дякуємо, ${esc(name)}!</h2><p>Юлія зв'яжеться з вами найближчим часом і все оформить.</p><button class="big" onclick="closeSheet()">Чудово</button></div>`, 'reset');
   } catch(e){ b.disabled = false; b.textContent = 'Хочу знижку'; alertMsg('Не вдалося надіслати: ' + e.message); }
 };
