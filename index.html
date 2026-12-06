@@ -576,35 +576,104 @@ function cartHtml(){
     <button class="big" onclick="checkout()">Оформити замовлення</button>`);
 }
 window.openCart = openCart;
+let quoteData = null, quoteSeq = 0;
 function checkout(){
   let s = {}; try{ s = JSON.parse(ls.get('contact') || '{}') || {}; }catch(e){}
   const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  const ukr = s.delivery === 'ukr';
   openSheet(() => `<h2>Оформлення</h2>
     <label>Ім'я та прізвище</label><input class="f" id="f_name" value="${esc(s.name || (u ? [u.first_name,u.last_name].filter(Boolean).join(' ') : ''))}">
     <label>Телефон</label><input class="f" id="f_phone" type="tel" placeholder="+380" value="${esc(s.phone||'')}">
+    <label>Доставка</label><select class="f" id="f_deliv" onchange="delivChanged()"><option value="np"${ukr?'':' selected'}>Нова пошта</option><option value="ukr"${ukr?' selected':''}>Укрпошта</option></select>
     <label>Місто</label><input class="f" id="f_city" value="${esc(s.city||'')}">
-    <label>Відділення або поштомат Нової пошти</label><input class="f" id="f_np" inputmode="numeric" value="${esc(s.np||'')}">
-    <label>Номер картки клієнта Примафлори <span style="font-weight:400">(якщо є)</span></label><input class="f" id="f_code" inputmode="numeric" placeholder="Для знижки за вашою карткою" value="${esc(s.code||'')}">
-    <label>Оплата</label><select class="f" id="f_pay"><option>Оплата на картку (monobank)</option><option>Накладений платіж</option></select>
+    <label id="l_np">${ukr ? 'Індекс і адреса (вулиця, будинок, квартира)' : 'Відділення або поштомат Нової пошти'}</label><input class="f" id="f_np" ${ukr?'':'inputmode="numeric"'} value="${esc(s.np||'')}">
+    <label>Оплата</label><select class="f" id="f_pay" onchange="renderQuote()"><option value="full">Повна оплата</option><option value="prepay"${s.pay==='prepay'?' selected':''}>Передоплата 200 грн</option></select>
     <label>Коментар</label><textarea class="f" id="f_comment" rows="2" placeholder="Необов'язково"></textarea>
-    <div class="total"><span>До сплати</span><span>${money(cartTotal())}</span></div>
+    <div id="quote">${quoteHtml()}</div>
     <button class="big" id="sendBtn" onclick="sendOrder()">Підтвердити замовлення</button>
-    <p class="note">Оплата на картку monobank — після підтвердження відкриється посилання для оплати. Накладений платіж — оплата на пошті.</p>`);
+    <p class="note">Після підтвердження відкриється посилання для оплати monobank. Замовлення передаємо в роботу одразу після оплати.</p>`);
+  loadQuote();
 }
 window.checkout = checkout;
+window.delivChanged = () => {
+  const ukr = $('f_deliv').value === 'ukr';
+  $('l_np').textContent = ukr ? 'Індекс і адреса (вулиця, будинок, квартира)' : 'Відділення або поштомат Нової пошти';
+  if (ukr) $('f_np').removeAttribute('inputmode'); else $('f_np').setAttribute('inputmode','numeric');
+};
+async function loadQuote(){
+  const seq = ++quoteSeq;
+  quoteData = null;
+  if (!initData || demo) { renderQuote(); return; }
+  try {
+    const r = await api('quote', { items: cartItems().map(i => ({ id:i.id, qty:i.qty })) });
+    if (seq !== quoteSeq) return;
+    if (r.ok) quoteData = r;
+  } catch(e){}
+  renderQuote();
+}
+function renderQuote(){ const box = $('quote'); if (box) box.innerHTML = quoteHtml(); }
+function quoteHtml(){
+  const q = quoteData;
+  if (!q) return `<div class="total"><span>Разом</span><span>${money(cartTotal())}</span></div><p class="note">${initData && !demo ? 'Рахуємо вашу знижку…' : 'Знижку (від 10%) порахуємо при підтвердженні.'}</p>`;
+  const pre = $('f_pay') && $('f_pay').value === 'prepay' && q.total > q.prepay;
+  return `<div class="blk">
+      <div style="display:flex;justify-content:space-between"><span>Без знижки</span><span style="text-decoration:line-through;color:var(--muted)">${money(q.full)}</span></div>
+      <div style="display:flex;justify-content:space-between;margin-top:4px;color:var(--leaf);font-weight:700"><span>Знижка ${q.discount}%</span><span>−${money(q.full - q.total)}</span></div>
+      <div class="note" style="margin-top:4px">${esc(q.reason)}${q.next ? ` · ще ${q.next.points} балів — і знижка ${q.next.pct}%` : ''}</div>
+    </div>
+    <div class="total"><span>Разом зі знижкою</span><span>${money(q.total)}</span></div>
+    ${pre ? `<div class="total" style="font-size:15px"><span>Зараз сплатити</span><span>${money(q.prepay)}</span></div><p class="note" style="margin-top:0">Решту ${money(q.total - q.prepay)} — при отриманні на пошті.</p>` : ''}
+    ${q.linked ? `<p class="note">💚 Знижка за вашою карткою ${esc(q.num)} врахована.</p>` : `<button class="big alt" id="shareBtn" onclick="sharePhone()">📱 Поділитися номером — підтягнемо вашу знижку</button><p class="note" style="margin-top:6px">Купуєте у Юлії з карткою? Поділіться номером, і знижка за карткою врахується автоматично.</p>`}
+    <div id="surnameBox"></div>`;
+}
+window.renderQuote = renderQuote;
+window.sharePhone = () => {
+  if (!tg || !tg.requestContact) { alertMsg('Оновіть, будь ласка, Telegram — або натисніть у чаті з ботом кнопку «Поділитися номером».'); return; }
+  tg.requestContact(async (shared, resp) => {
+    if (!shared) return;
+    const b = $('shareBtn'); if (b){ b.disabled = true; b.textContent = 'Шукаю вашу картку…'; }
+    try {
+      const r = await api('contact', { contact: resp && resp.response });
+      if (!r.ok) throw new Error(r.error);
+      handleContactResult(r);
+    } catch(e){ if (b){ b.disabled = false; b.textContent = '📱 Поділитися номером — підтягнемо вашу знижку'; } alertMsg('Не вдалося: ' + e.message); }
+  });
+};
+function handleContactResult(r){
+  if (r.status === 'pick'){
+    const sb = $('surnameBox'); if (!sb) return;
+    sb.innerHTML = `<label>${esc(r.text)}</label><input class="f" id="f_surname" placeholder="Прізвище"><button class="big alt" onclick="sendSurname()">Підтвердити</button>`;
+    const b = $('shareBtn'); if (b) b.style.display = 'none';
+    return;
+  }
+  if (r.status === 'wait'){ setTimeout(loadQuote, 60000); }
+  try{ tg.showAlert(r.text); }catch(e){}
+  loadQuote();
+}
+window.sendSurname = async () => {
+  const v = ($('f_surname') && $('f_surname').value.trim()) || '';
+  if (!v) return;
+  try { const r = await api('contact', { surname: v }); if (!r.ok) throw new Error(r.error); handleContactResult(r); }
+  catch(e){ alertMsg('Не вдалося: ' + e.message); }
+};
 async function sendOrder(){
   const g = id => $(id).value.trim();
-  const order = { name:g('f_name'), phone:g('f_phone'), city:g('f_city'), np:g('f_np'), payment:g('f_pay'), code:g('f_code'), comment:g('f_comment'), items: cartItems().map(i => ({ id:i.id, qty:i.qty })) };
-  if (!order.name || !order.phone || !order.city || !order.np){ alertMsg('Заповніть, будь ласка, ім\'я, телефон, місто й відділення'); return; }
-  ls.set('contact', JSON.stringify({ name:order.name, phone:order.phone, city:order.city, np:order.np, code:order.code }));
+  const order = { name:g('f_name'), phone:g('f_phone'), delivery:g('f_deliv'), city:g('f_city'), np:g('f_np'), payment: g('f_pay') === 'prepay' ? 'Передоплата 200 грн' : 'Повна оплата', comment:g('f_comment'), items: cartItems().map(i => ({ id:i.id, qty:i.qty })) };
+  if (!order.name || !order.phone || !order.city || !order.np){ alertMsg(order.delivery === 'ukr' ? 'Заповніть, будь ласка, ім\'я, телефон, місто, індекс і адресу' : 'Заповніть, будь ласка, ім\'я, телефон, місто й відділення'); return; }
+  ls.set('contact', JSON.stringify({ name:order.name, phone:order.phone, delivery:order.delivery, city:order.city, np:order.np, pay:g('f_pay') }));
   const btn = $('sendBtn'); btn.disabled = true; btn.textContent = 'Надсилаємо…';
   try {
     if (demo) throw new Error('у прев\'ю замовлення не надсилаються');
     const r = await api('order', { order }); if (!r.ok) throw new Error(r.error);
     cart = {}; saveCart(); renderGrid();
-    openSheet(`<div class="empty"><div style="font-size:54px">✅</div><h2 style="margin:10px 0">Замовлення №${r.number} прийнято</h2><p>Сума: <b>${money(r.total)}</b>.</p>${/картк/.test(order.payment)?`<div class="blk" style="text-align:center"><b>До сплати</b><span style="font:800 30px Manrope">${money(r.total)}</span></div><p>Переказуйте, будь ласка, <b>рівно ${money(r.total)}</b> на картку Юлії, у коментарі вкажіть <b>№${r.number}</b>. Щойно оплата надійде — відправимо посилку.</p><button class="big" onclick="payNow(${r.number},${r.total})">Оплатити ${money(r.total)}</button>`:`<p>Ми зв'яжемося з вами для підтвердження і відправимо посилку.</p><button class="big" onclick="closeSheet()">Чудово</button>`}</div>`, 'reset');
+    const due = r.due || r.total;
+    openSheet(`<div class="empty"><div style="font-size:54px">✅</div><h2 style="margin:10px 0">Замовлення №${r.number} прийнято</h2>
+      <p>Сума зі знижкою ${r.discount}%: <b>${money(r.total)}</b>${r.full && r.full > r.total ? ` <s style="color:var(--muted)">${money(r.full)}</s>` : ''}.</p>
+      <div class="blk" style="text-align:center"><b>${r.prepay ? 'Передоплата зараз' : 'До сплати'}</b><span style="font:800 30px Manrope">${money(due)}</span></div>
+      <p>Переказуйте, будь ласка, <b>рівно ${money(due)}</b>, у коментарі вкажіть <b>№${r.number}</b>.${r.prepay ? ` Решту ${money(r.total - due)} сплатите при отриманні.` : ''} Щойно оплата надійде — передамо замовлення в роботу.</p>
+      <button class="big" onclick="payNow(${r.number},${due})">Оплатити ${money(due)}</button></div>`, 'reset');
     try{ tg.HapticFeedback.notificationOccurred('success'); }catch(e){}
-    if (/картк/.test(order.payment)) setTimeout(() => payNow(r.number, r.total), 900);
+    setTimeout(() => payNow(r.number, due), 900);
   } catch(e){ btn.disabled = false; btn.textContent = 'Підтвердити замовлення'; alertMsg('Не вдалося надіслати: ' + e.message); }
 }
 window.sendOrder = sendOrder;
