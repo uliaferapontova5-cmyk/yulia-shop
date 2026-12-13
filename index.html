@@ -797,6 +797,27 @@ loadCatalog().then(() => {
   } catch(e){}
 }); syncBack();
 }
+
+/* Іконка магазину на головному екрані телефону (Telegram 8.0+) */
+(function(){
+  try {
+    const W = window.Telegram && window.Telegram.WebApp;
+    if (!W || !W.addToHomeScreen || !W.isVersionAtLeast || !W.isVersionAtLeast('8.0')) return;
+    const hide = () => { const b = document.getElementById('a2hs'); if (b) b.remove(); };
+    const show = () => {
+      if (document.getElementById('a2hs')) return;
+      const home = document.getElementById('homeBody'); if (!home) return;
+      const b = document.createElement('div'); b.id = 'a2hs';
+      b.style.cssText = 'display:flex;align-items:center;gap:12px;margin:14px 0 4px;padding:12px 14px;border-radius:18px;background:var(--card,#fff);box-shadow:0 1px 0 var(--line,rgba(0,0,0,.08)) inset,0 0 0 1px var(--line,rgba(0,0,0,.08));cursor:pointer';
+      b.innerHTML = '<div style="font-size:28px;line-height:1">📲</div><div style="flex:1"><b style="display:block;font:700 15px Manrope,Inter,sans-serif">Додати магазин на екран телефону</b><span style="font-size:12.5px;color:var(--muted,#6B746B)">Іконка як у звичайного додатка — відкривайте в один дотик</span></div><div style="font:700 13px Manrope,Inter,sans-serif;color:#fff;background:var(--forest,#1F4D2E);padding:9px 12px;border-radius:12px;white-space:nowrap">Додати</div>';
+      b.onclick = () => { try { W.HapticFeedback.impactOccurred('light'); } catch(e){} W.addToHomeScreen(); };
+      home.prepend(b);
+    };
+    W.onEvent('homeScreenAdded', hide);
+    if (W.checkHomeScreenStatus) W.checkHomeScreenStatus(st => { if (st !== 'added' && st !== 'unsupported') show(); });
+    else show();
+  } catch(e){}
+})();
 </script>
 </body>
 </html>
