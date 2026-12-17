@@ -214,6 +214,24 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-wei
 .ckcard .ck-price s{color:var(--muted,#6B746B);font-size:14px}
 .ckcard .ck-price b{font:800 22px Manrope,Inter,sans-serif}
 .ckcard .ck-price small{font-size:12px;color:var(--muted,#6B746B)}
+
+.svban{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;margin:8px 0 6px;padding:12px 14px;min-height:86px;border-radius:22px;background:linear-gradient(120deg,#0E6B3A,#14935A 50%,#C9A227);color:#fff;box-shadow:0 10px 28px rgba(20,147,90,.45),0 0 0 2px rgba(255,225,120,.35) inset;animation:ckPulse 2.6s ease-in-out infinite;animation-delay:1.2s;cursor:pointer}
+.svban::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,240,180,.45),transparent);transform:skewX(-20deg);animation:ckShine 3.8s ease-in-out infinite;animation-delay:1.5s;pointer-events:none}
+.svban>*{position:relative;z-index:1}
+.svban .ck-txt{flex:1;min-width:0}
+.svban b{display:block;font:800 18px Manrope,Inter,sans-serif;text-shadow:0 1px 6px rgba(0,40,10,.4)}
+.svban .ck-sub{display:block;font-size:13px;line-height:1.35;margin-top:3px}
+.svban .ck-new{display:inline-block;margin-bottom:4px;padding:2px 8px;border-radius:99px;background:#FF4F6A;color:#fff;font:800 11px Manrope,Inter,sans-serif;letter-spacing:.04em;animation:ckBlink 1.4s ease-in-out infinite}
+.svban .ck-go{flex:none;width:34px;height:34px;border-radius:50%;background:#FFE14D;color:#0E6B3A;display:grid;place-items:center;font:800 22px/1 Manrope,Inter,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.2);animation:ckNudge 1.6s ease-in-out infinite}
+.sv-tree{flex:none;width:56px;height:68px;transform-origin:50% 100%;animation:svSway 3s ease-in-out infinite}
+.sv-tree .lt{animation:svTw 1.2s ease-in-out infinite}
+.sv-tree .l2{animation-delay:.4s}.sv-tree .l3{animation-delay:.8s}
+.sv-tree .star{transform-box:fill-box;transform-origin:center;animation:svStar 2s ease-in-out infinite}
+.svban .cf{position:absolute;top:-12px;z-index:0;width:6px;height:9px;border-radius:2px;animation:ckSnow linear infinite;pointer-events:none}
+@keyframes svSway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes svTw{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes svStar{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.25) rotate(15deg)}}
+@media (prefers-reduced-motion:reduce){.svban,.svban *,.svban::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -243,6 +261,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-wei
   <div class="wrap" id="homeBody">
     <div class="sale20" onclick="show('cat')"><div class="s-pct">−20%</div><div><b>НА ВСЕ ДЛЯ КОЖНОГО! 🎁</b><span>Знижка рахується сама при замовленні — навіть без реєстрації</span></div></div>
     <div class="ckban" id="ckBan" hidden onclick="openCocktails()"><i class="sn" style="left:8%;animation-duration:3.6s;animation-delay:0s">❄</i><i class="sn" style="left:26%;animation-duration:4.4s;animation-delay:1.2s">❄</i><i class="sn" style="left:47%;animation-duration:3.2s;animation-delay:0.6s">❄</i><i class="sn" style="left:66%;animation-duration:4.8s;animation-delay:2s">❄</i><i class="sn" style="left:84%;animation-duration:3.9s;animation-delay:1.6s">❄</i><svg class="ck-cup" viewBox="0 0 60 68" aria-hidden="true"><defs><linearGradient id="ckLq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD25A"/><stop offset="1" stop-color="#FF8A1F"/></linearGradient></defs><path class="stm" d="M25 15c-4-4 4-6 0-11"/><path class="stm s2" d="M35 15c-4-4 4-6 0-11"/><path d="M12 18h36l-4 40a6 6 0 0 1-6 5H22a6 6 0 0 1-6-5z" fill="rgba(255,255,255,.22)" stroke="#fff" stroke-width="2.2"/><path d="M14.6 30h30.8l-3 27.6a4 4 0 0 1-4 3.6H21.6a4 4 0 0 1-4-3.6z" fill="url(#ckLq)"/><circle class="bub" cx="24" cy="56" r="1.8"/><circle class="bub b2" cx="32" cy="52" r="1.6"/><circle class="bub b3" cx="38" cy="57" r="1.4"/><circle cx="47" cy="19" r="8" fill="#FFE14D" stroke="#fff" stroke-width="1.6"/><path d="M47 12v14M40 19h14M42 14l10 10M52 14 42 24" stroke="#F5B700" stroke-width="1"/><path d="M14 19c-3-8 5-13 10-11-1 7-5 11-10 11z" fill="#5ED17A" stroke="#fff" stroke-width="1"/></svg><div class="ck-txt"><span class="ck-new">НОВЕ</span><b>Коктейлі на зиму ❄️</b><span class="ck-sub">Готові набори — один натиск, і все в кошику</span></div><div class="ck-go">›</div></div>
+    <div class="svban" id="svBan" hidden onclick="openCocktail1('stop-vaga')"><i class="cf" style="left:10%;background:#FFE14D;animation-duration:3.4s;animation-delay:0s"></i><i class="cf" style="left:30%;background:#FF4F6A;animation-duration:4.2s;animation-delay:1s"></i><i class="cf" style="left:52%;background:#fff;animation-duration:3.6s;animation-delay:0.5s"></i><i class="cf" style="left:72%;background:#FFE14D;animation-duration:4.6s;animation-delay:1.8s"></i><i class="cf" style="left:88%;background:#FF4F6A;animation-duration:3.8s;animation-delay:1.2s"></i><svg class="sv-tree" viewBox="0 0 56 68" aria-hidden="true"><path d="M28 10 12 32h8L8 48h10L4 62h48L38 48h10L36 32h8z" fill="#2ECC71" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><rect x="24" y="61" width="8" height="6" rx="1" fill="#8B5A2B"/><circle class="lt" cx="22" cy="30" r="2.4" fill="#FFE14D"/><circle class="lt l2" cx="33" cy="40" r="2.4" fill="#FF4F6A"/><circle class="lt l3" cx="18" cy="52" r="2.4" fill="#5BC0FF"/><circle class="lt" cx="38" cy="54" r="2.4" fill="#FFE14D"/><circle class="lt l2" cx="27" cy="20" r="2" fill="#fff"/><path class="star" d="M28 1l2.6 5.4 5.9.8-4.3 4.1 1 5.9L28 14.4l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="#FFE14D" stroke="#fff" stroke-width=".8"/></svg><div class="ck-txt"><span class="ck-new">НА СВЯТА</span><b>Стоп-вага 🎄</b><span class="ck-sub">Артишок + броколі + спіруліна — легкість після застіль</span></div><div class="ck-go">›</div></div>
     <div class="sec-t"><h2>Оберіть, що потрібно</h2></div>
     <div class="topics" id="topics"></div>
     <div class="sec-t"><h2>Програма місяця</h2></div>
@@ -445,6 +464,7 @@ function ckCardHtml(k){
 }
 window.openCocktails = () => openSheet(() => '<h2>🛡 Коктейлі на зиму</h2><p class="note" style="margin-top:4px">Готові набори екстрактів Примафлори. Натисніть «Замовити коктейль» — усі продукти одразу потраплять у кошик. Схему прийому ви отримаєте одразу після оплати 💚</p>'
   + COCKTAILS.filter(ckOk).map(ckCardHtml).join('') + '<p class="note">Індивідуальна непереносимість компонентів. Це дієтична добавка, не ліки.</p>');
+window.openCocktail1 = id => { const k = COCKTAILS.find(c => c.id === id); if (!k || !ckOk(k)) return openCocktails(); openSheet(() => '<h2>' + esc(k.name) + '</h2><p class="note" style="margin-top:4px">Натисніть «Замовити коктейль» — усі продукти одразу потраплять у кошик. Схему прийому ви отримаєте одразу після оплати 💚</p>' + ckCardHtml(k) + '<p class="note">Індивідуальна непереносимість компонентів. Це дієтична добавка, не ліки.</p>'); };
 window.orderCocktail = id => {
   const k = COCKTAILS.find(c => c.id === id); if (!k || !ckOk(k)) return;
   k.items.forEach(pid => { if (!cart[pid]) cart[pid] = 1; });
@@ -578,6 +598,7 @@ async function loadCatalog(){
   const fresh = products.filter(p => p.isNew).slice(0, 12);
   if (fresh.length){ $('newRail').innerHTML = fresh.map(cardHtml).join(''); $('newWrap').hidden = false; }
   if (COCKTAILS.length) $('ckBan').hidden = false;
+  if (COCKTAILS.some(k => k.id === 'stop-vaga' && ckOk(k))) $('svBan').hidden = false;
   renderCats(); renderGrid(); updateCart(); renderProg();
   if (demo) $('homeBody').insertAdjacentHTML('beforeend', '<p class="demo">Прев\'ю з прикладами товарів. У Telegram показується весь каталог з фото.</p>');
 }
