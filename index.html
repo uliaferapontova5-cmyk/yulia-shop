@@ -183,6 +183,20 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-wei
 .sale20 span{display:block;font-size:13px;line-height:1.35;opacity:.95;margin-top:2px}
 @keyframes salePulse{0%,100%{transform:scale(1);box-shadow:0 8px 24px rgba(232,70,47,.35)}50%{transform:scale(1.03);box-shadow:0 10px 32px rgba(232,70,47,.6)}}
 @media (prefers-reduced-motion:reduce){.sale20{animation:none}}
+.ckban{display:flex;align-items:center;gap:12px;margin:10px 0 6px;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,#1F6E8C,#2E9E6B);color:#fff;box-shadow:0 8px 24px rgba(31,110,140,.35);animation:ckPulse 2s ease-in-out infinite;cursor:pointer}
+.ckban .ck-ic{flex:none;font-size:34px;line-height:1}
+.ckban b{display:block;font:800 17px Manrope,Inter,sans-serif}
+.ckban span{display:block;font-size:13px;line-height:1.35;opacity:.95;margin-top:2px}
+@keyframes ckPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+@media (prefers-reduced-motion:reduce){.ckban{animation:none}}
+.ckcard{margin:12px 0;padding:14px;border-radius:18px;background:var(--card,#fff);box-shadow:0 0 0 1px var(--line,rgba(0,0,0,.08))}
+.ckcard h3{margin:0 0 4px;font:800 17px Manrope,Inter,sans-serif}
+.ckcard .ck-desc{font-size:13.5px;color:var(--muted,#6B746B);margin:0 0 8px}
+.ckcard ul{margin:0 0 10px;padding-left:18px;font-size:14px}
+.ckcard .ck-price{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.ckcard .ck-price s{color:var(--muted,#6B746B);font-size:14px}
+.ckcard .ck-price b{font:800 22px Manrope,Inter,sans-serif}
+.ckcard .ck-price small{font-size:12px;color:var(--muted,#6B746B)}
 </style>
 </head>
 <body>
@@ -211,6 +225,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-wei
   </div>
   <div class="wrap" id="homeBody">
     <div class="sale20" onclick="show('cat')"><div class="s-pct">−20%</div><div><b>НА ВСЕ ДЛЯ КОЖНОГО! 🎁</b><span>Знижка рахується сама при замовленні — навіть без реєстрації</span></div></div>
+    <div class="ckban" id="ckBan" hidden onclick="openCocktails()"><div class="ck-ic">🛡</div><div><b>Коктейлі на зиму</b><span>Готові набори екстрактів — замовлення в один дотик</span></div></div>
     <div class="sec-t"><h2>Оберіть, що потрібно</h2></div>
     <div class="topics" id="topics"></div>
     <div class="sec-t"><h2>Програма місяця</h2></div>
@@ -399,6 +414,29 @@ let BOT = '';
 let demo = false, products = [], byId = {}, chatHistory = [], curCat = 'Усі';
 const ls = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} } };
 let cart = {}; try{ cart = JSON.parse(ls.get('cart') || '{}') || {}; }catch(e){ cart = {}; }
+let COCKTAILS = [], MIN_DISC = 20;
+/* Коктейлі — готові набори екстрактів */
+const ckItems = k => (k.items || []).map(id => byId[id]).filter(Boolean);
+const ckOk = k => ckItems(k).length === (k.items || []).length && ckItems(k).length > 0;
+function ckCardHtml(k){
+  const its = ckItems(k); const full = its.reduce((s, p) => s + (p.price || 0), 0);
+  const withDisc = Math.round(full * (100 - MIN_DISC) / 100);
+  return '<div class="ckcard"><h3>' + esc(k.name) + '</h3><p class="ck-desc">' + esc(k.desc || '') + '</p>'
+    + '<ul>' + its.map(p => '<li>' + esc(p.name) + ' — ' + money(p.price) + '</li>').join('') + '</ul>'
+    + '<div class="ck-price"><s>' + money(full) + '</s><b>' + money(withDisc) + '</b><small>зі знижкою ' + MIN_DISC + '%</small></div>'
+    + '<button class="big" onclick="orderCocktail(\'' + esc(k.id) + '\')">Замовити коктейль</button></div>';
+}
+window.openCocktails = () => openSheet(() => '<h2>🛡 Коктейлі на зиму</h2><p class="note" style="margin-top:4px">Готові набори екстрактів Примафлори. Натисніть «Замовити коктейль» — усі продукти одразу потраплять у кошик. Схему прийому ви отримаєте одразу після оплати 💚</p>'
+  + COCKTAILS.filter(ckOk).map(ckCardHtml).join('') + '<p class="note">Індивідуальна непереносимість компонентів. Це дієтична добавка, не ліки.</p>');
+window.orderCocktail = id => {
+  const k = COCKTAILS.find(c => c.id === id); if (!k || !ckOk(k)) return;
+  k.items.forEach(pid => { if (!cart[pid]) cart[pid] = 1; });
+  let list = []; try { list = JSON.parse(ls.get('cocktails') || '[]') || []; } catch(e){}
+  if (list.indexOf(id) < 0) list.push(id); ls.set('cocktails', JSON.stringify(list));
+  try{ tg.HapticFeedback.notificationOccurred('success'); }catch(e){}
+  saveCart(); renderGrid(); refreshMinis(); checkout();
+};
+const ckInCart = () => { let list = []; try { list = JSON.parse(ls.get('cocktails') || '[]') || []; } catch(e){} return list.filter(id => { const k = COCKTAILS.find(c => c.id === id); return k && k.items.every(pid => cart[pid] > 0); }); };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = n => Number(n).toLocaleString('uk-UA') + ' грн';
@@ -516,12 +554,13 @@ window.sendLead = async () => {
 
 /* Каталог */
 async function loadCatalog(){
-  try { const r = await fetch(API + '?action=catalog').then(r => r.json()); products = r.products || []; BOT = r.bot || ''; if (!products.length) throw 0; }
+  try { const r = await fetch(API + '?action=catalog').then(r => r.json()); products = r.products || []; BOT = r.bot || ''; COCKTAILS = r.cocktails || []; MIN_DISC = r.minDisc || 20; if (!products.length) throw 0; }
   catch(e){ demo = true; products = DEMO; }
   byId = {}; products.forEach(p => byId[p.id] = p);
   $('popular').innerHTML = POPULAR.map(id => byId[id]).filter(Boolean).map(cardHtml).join('');
   const fresh = products.filter(p => p.isNew).slice(0, 12);
   if (fresh.length){ $('newRail').innerHTML = fresh.map(cardHtml).join(''); $('newWrap').hidden = false; }
+  if (COCKTAILS.length) $('ckBan').hidden = false;
   renderCats(); renderGrid(); updateCart(); renderProg();
   if (demo) $('homeBody').insertAdjacentHTML('beforeend', '<p class="demo">Прев\'ю з прикладами товарів. У Telegram показується весь каталог з фото.</p>');
 }
@@ -672,7 +711,7 @@ window.sendSurname = async () => {
 };
 async function sendOrder(){
   const g = id => $(id).value.trim();
-  const order = { name:g('f_name'), phone:g('f_phone'), delivery:g('f_deliv'), city:g('f_city'), np:g('f_np'), payment: g('f_pay') === 'prepay' ? 'Передоплата 200 грн' : 'Повна оплата', comment:g('f_comment'), items: cartItems().map(i => ({ id:i.id, qty:i.qty })) };
+  const order = { name:g('f_name'), phone:g('f_phone'), delivery:g('f_deliv'), city:g('f_city'), np:g('f_np'), payment: g('f_pay') === 'prepay' ? 'Передоплата 200 грн' : 'Повна оплата', comment:g('f_comment'), items: cartItems().map(i => ({ id:i.id, qty:i.qty })), cocktails: ckInCart() };
   if (!order.name || !order.phone || !order.city || !order.np){ alertMsg(order.delivery === 'ukr' ? 'Заповніть, будь ласка, ім\'я, телефон, місто, індекс і адресу' : 'Заповніть, будь ласка, ім\'я, телефон, місто й відділення'); return; }
   if (REG.on && !(quoteData && quoteData.linked)) {
     order.register = true; order.birth = REG.birth || ($('f_birth') && $('f_birth').value) || '';
@@ -684,7 +723,7 @@ async function sendOrder(){
   try {
     if (demo) throw new Error('у прев\'ю замовлення не надсилаються');
     const r = await api('order', { order }); if (!r.ok) throw new Error(r.error);
-    cart = {}; saveCart(); renderGrid();
+    cart = {}; saveCart(); renderGrid(); ls.set('cocktails', '[]');
     const due = r.due || r.total;
     openSheet(`<div class="empty"><div style="font-size:54px">✅</div><h2 style="margin:10px 0">Замовлення №${r.number} прийнято</h2>
       <p>Сума зі знижкою ${r.discount}%: <b>${money(r.total)}</b>${r.full && r.full > r.total ? ` <s style="color:var(--muted)">${money(r.full)}</s>` : ''}.</p>
@@ -739,6 +778,7 @@ async function sendQ(){
     else r = await api('chat', { messages: chatHistory });
     typing.remove(); if (!r.ok) throw new Error(r.error);
     addMsg(r.text, 'bot'); chatHistory.push({ role:'assistant', content:r.text });
+    (r.cocktails||[]).map(id => COCKTAILS.find(c => c.id === id)).filter(k => k && ckOk(k)).forEach(k => addHtml(ckCardHtml(k)));
     (r.products||[]).map(id => byId[id]).filter(Boolean).forEach(p => addHtml(miniHtml(p)));
   } catch(e){
     typing.remove(); console.error('chat error', e);
