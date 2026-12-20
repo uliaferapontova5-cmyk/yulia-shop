@@ -232,6 +232,20 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-wei
 @keyframes svTw{0%,100%{opacity:1}50%{opacity:.25}}
 @keyframes svStar{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.25) rotate(15deg)}}
 @media (prefers-reduced-motion:reduce){.svban,.svban *,.svban::after{animation:none!important}}
+
+.catbig{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 10px;padding:14px 16px;border:0;border-radius:20px;background:linear-gradient(120deg,#FFE14D,#FFC531);color:#2B2410;text-align:left;cursor:pointer;box-shadow:0 0 0 0 rgba(255,210,63,.7),0 8px 22px rgba(255,197,49,.35);animation:cbRing 1.8s ease-out infinite}
+.catbig .cb-ic{flex:none;font-size:30px;line-height:1;animation:ckBlink 1.8s ease-in-out infinite}
+.catbig .cb-t{flex:1;min-width:0}
+.catbig b{display:block;font:800 18px Manrope,Inter,sans-serif}
+.catbig small{display:block;font-size:13px;opacity:.8;margin-top:2px}
+.catbig .cb-go{flex:none;width:34px;height:34px;border-radius:50%;background:#2B2410;color:#FFE14D;display:grid;place-items:center;font:800 22px/1 Manrope,Inter,sans-serif;animation:ckNudge 1.4s ease-in-out infinite}
+@keyframes cbRing{0%{box-shadow:0 0 0 0 rgba(255,210,63,.75),0 8px 22px rgba(255,197,49,.35)}100%{box-shadow:0 0 0 14px rgba(255,210,63,0),0 8px 22px rgba(255,197,49,.35)}}
+nav button.hl{color:#FFC531!important}
+nav button.hl svg{animation:navHop 1.2s ease-in-out infinite}
+nav button.hl::after{content:'';position:absolute;top:2px;left:50%;margin-left:8px;width:10px;height:10px;border-radius:50%;background:#FF4F6A;box-shadow:0 0 0 0 rgba(255,79,106,.7);animation:navDot 1.4s ease-out infinite}
+@keyframes navHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes navDot{0%{box-shadow:0 0 0 0 rgba(255,79,106,.7)}100%{box-shadow:0 0 0 9px rgba(255,79,106,0)}}
+@media (prefers-reduced-motion:reduce){.catbig,.catbig *,nav button.hl svg,nav button.hl::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -259,6 +273,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-wei
     <div class="hint">Підберемо продукт, покажемо ціну — і замовлення в один дотик</div>
   </div>
   <div class="wrap" id="homeBody">
+    <button class="catbig" onclick="show('cat')"><span class="cb-ic">🛍</span><span class="cb-t"><b>Відкрити весь каталог</b><small>Усі продукти з цінами й описом</small></span><span class="cb-go">›</span></button>
     <div class="sale20" onclick="show('cat')"><div class="s-pct">−20%</div><div><b>НА ВСЕ ДЛЯ КОЖНОГО! 🎁</b><span>Знижка рахується сама при замовленні — навіть без реєстрації</span></div></div>
     <div class="ckban" id="ckBan" hidden onclick="openCocktails()"><i class="sn" style="left:8%;animation-duration:3.6s;animation-delay:0s">❄</i><i class="sn" style="left:26%;animation-duration:4.4s;animation-delay:1.2s">❄</i><i class="sn" style="left:47%;animation-duration:3.2s;animation-delay:0.6s">❄</i><i class="sn" style="left:66%;animation-duration:4.8s;animation-delay:2s">❄</i><i class="sn" style="left:84%;animation-duration:3.9s;animation-delay:1.6s">❄</i><svg class="ck-cup" viewBox="0 0 60 68" aria-hidden="true"><defs><linearGradient id="ckLq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD25A"/><stop offset="1" stop-color="#FF8A1F"/></linearGradient></defs><path class="stm" d="M25 15c-4-4 4-6 0-11"/><path class="stm s2" d="M35 15c-4-4 4-6 0-11"/><path d="M12 18h36l-4 40a6 6 0 0 1-6 5H22a6 6 0 0 1-6-5z" fill="rgba(255,255,255,.22)" stroke="#fff" stroke-width="2.2"/><path d="M14.6 30h30.8l-3 27.6a4 4 0 0 1-4 3.6H21.6a4 4 0 0 1-4-3.6z" fill="url(#ckLq)"/><circle class="bub" cx="24" cy="56" r="1.8"/><circle class="bub b2" cx="32" cy="52" r="1.6"/><circle class="bub b3" cx="38" cy="57" r="1.4"/><circle cx="47" cy="19" r="8" fill="#FFE14D" stroke="#fff" stroke-width="1.6"/><path d="M47 12v14M40 19h14M42 14l10 10M52 14 42 24" stroke="#F5B700" stroke-width="1"/><path d="M14 19c-3-8 5-13 10-11-1 7-5 11-10 11z" fill="#5ED17A" stroke="#fff" stroke-width="1"/></svg><div class="ck-txt"><span class="ck-new">НОВЕ</span><b>Коктейлі на зиму ❄️</b><span class="ck-sub">Готові набори — один натиск, і все в кошику</span></div><div class="ck-go">›</div></div>
     <div class="svban" id="svBan" hidden onclick="openCocktail1('stop-vaga')"><i class="cf" style="left:10%;background:#FFE14D;animation-duration:3.4s;animation-delay:0s"></i><i class="cf" style="left:30%;background:#FF4F6A;animation-duration:4.2s;animation-delay:1s"></i><i class="cf" style="left:52%;background:#fff;animation-duration:3.6s;animation-delay:0.5s"></i><i class="cf" style="left:72%;background:#FFE14D;animation-duration:4.6s;animation-delay:1.8s"></i><i class="cf" style="left:88%;background:#FF4F6A;animation-duration:3.8s;animation-delay:1.2s"></i><svg class="sv-tree" viewBox="0 0 56 68" aria-hidden="true"><path d="M28 10 12 32h8L8 48h10L4 62h48L38 48h10L36 32h8z" fill="#2ECC71" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><rect x="24" y="61" width="8" height="6" rx="1" fill="#8B5A2B"/><circle class="lt" cx="22" cy="30" r="2.4" fill="#FFE14D"/><circle class="lt l2" cx="33" cy="40" r="2.4" fill="#FF4F6A"/><circle class="lt l3" cx="18" cy="52" r="2.4" fill="#5BC0FF"/><circle class="lt" cx="38" cy="54" r="2.4" fill="#FFE14D"/><circle class="lt l2" cx="27" cy="20" r="2" fill="#fff"/><path class="star" d="M28 1l2.6 5.4 5.9.8-4.3 4.1 1 5.9L28 14.4l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="#FFE14D" stroke="#fff" stroke-width=".8"/></svg><div class="ck-txt"><span class="ck-new">НА СВЯТА</span><b>Стоп-вага 🎄</b><span class="ck-sub">Артишок + броколі + спіруліна — легкість після застіль</span></div><div class="ck-go">›</div></div>
@@ -306,7 +321,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-wei
 
 <nav>
   <button class="on" data-p="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>Замовити</button>
-  <button data-p="cat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21c-5-3-8-7-8-12a8 8 0 0 1 8-6 8 8 0 0 1 8 6c0 5-3 9-8 12z"/><path d="M12 21V9"/></svg>Каталог</button>
+  <button data-p="cat" id="navCat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21c-5-3-8-7-8-12a8 8 0 0 1 8-6 8 8 0 0 1 8 6c0 5-3 9-8 12z"/><path d="M12 21V9"/></svg>Каталог</button>
   <button data-p="cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8h14l-1.5 12h-11z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Кошик<span class="badge" id="badge"></span></button>
   <button data-p="ord"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2"/><path d="M20 4v5h-5M4 20v-5h5"/></svg>Покупки</button>
   <button data-p="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5" stroke-linecap="round"/></svg>Корисне</button>
@@ -490,6 +505,7 @@ async function api(action, data){
 /* Навігація */
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => b.dataset.p === 'cart' ? openCart() : show(b.dataset.p));
 function show(p){
+  if (p === 'cat'){ ls.set('seenCat', '1'); const nc = $('navCat'); if (nc) nc.classList.remove('hl'); }
   curPage = p; if (sheetOpen()) closeSheet();
   if (p !== 'home') { /* чат лишається збереженим */ }
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
@@ -499,6 +515,7 @@ function show(p){
   scrollTo(0,0); syncBack();
 }
 window.show = show;
+if (!ls.get('seenCat')) $('navCat').classList.add('hl');
 
 /* Головна */
 $('topics').innerHTML = TOPICS.map((t,i) => `<button class="topic" data-i="${i}"><svg viewBox="0 0 24 24" fill="none" stroke="#2E6B3C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${t[2]}</svg>${t[0]}</button>`).join('');
@@ -591,8 +608,15 @@ window.sendLead = async () => {
 
 /* Каталог */
 async function loadCatalog(){
-  try { const r = await fetch(API + '?action=catalog').then(r => r.json()); products = r.products || []; BOT = r.bot || ''; COCKTAILS = r.cocktails || []; MIN_DISC = r.minDisc || 20; if (!products.length) throw 0; }
-  catch(e){ demo = true; products = DEMO; }
+  /* Спершу показуємо збережений у телефоні каталог — миттєво, потім тихо оновлюємо */
+  let cached = null; try { cached = JSON.parse(ls.get('catCache') || 'null'); } catch(e){}
+  const fresh = fetch(API + '?action=catalog').then(r => r.json()).then(r => { if (!(r.products || []).length) throw 0; ls.set('catCache', JSON.stringify(r)); return r; }).catch(() => null);
+  if (cached && (cached.products || []).length){ applyCatalog(cached); fresh.then(r => { if (r) applyCatalog(r); }); return; }
+  const r = await fresh;
+  if (r) applyCatalog(r); else { demo = true; applyCatalog({ products: DEMO }); }
+}
+function applyCatalog(r){
+  products = r.products || []; BOT = r.bot || ''; COCKTAILS = r.cocktails || []; MIN_DISC = r.minDisc || 20;
   byId = {}; products.forEach(p => byId[p.id] = p);
   $('popular').innerHTML = POPULAR.map(id => byId[id]).filter(Boolean).map(cardHtml).join('');
   const fresh = products.filter(p => p.isNew).slice(0, 12);
